@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Token Studio · 用量模拟</title>
+<style id="page-style">/*STYLES*/</style>
+</head>
+<body>
+<div class="studio">
+  <header class="top"><div class="top-inner">
+    <div class="brand"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span><span>Token Studio</span><span class="local">本地模拟</span></div>
+    <div class="top-actions"><button class="action export-action" id="export" type="button" title="保存图片" aria-label="保存图片"><i data-icon="download"></i><span>保存图片</span></button><button class="action edit-action" id="edit" type="button" aria-haspopup="dialog"><i data-icon="sliders"></i>设置</button></div>
+  </div></header>
+  <nav class="view-nav nav-rail" aria-label="侧栏切换用量页面">
+    <a href="#codex" data-page="codex" aria-label="Codex 主页" title="Codex 主页"><i data-icon="person"></i></a>
+    <a href="#deepseek" data-page="deepseek" aria-label="DeepSeek 消费" title="DeepSeek 消费"><i data-icon="bars"></i></a>
+  </nav>
+  <main id="scene" class="scene profile-scene">
+    <section id="codex" class="profile" aria-label="Codex 个人主页">
+      <div class="profile-head">
+        <button type="button" id="edit-profile" class="avatar-ring" aria-label="编辑头像、昵称和用户名" aria-haspopup="dialog">
+          <img id="portrait" src="/*AVATAR*/" width="124" height="124" alt="">
+          <span class="portrait-edit" aria-hidden="true"><i data-icon="pen"></i></span>
+        </button>
+        <h1 id="name"></h1><p id="handle" class="handle"></p>
+      </div>
+      <dl id="profile-stats" class="profile-stats" aria-label="个人用量统计"></dl>
+      <section class="profile-section"><div class="section-head"><h2>精选作品</h2></div>
+        <div id="showcase" class="showcase">
+          <svg class="showcase-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 102" aria-hidden="true" focusable="false">
+            <g class="site-sheet" transform="translate(-1.5 17.5) rotate(-10)">
+              <rect class="site-face" x=".75" y=".75" width="90" height="86.5" rx="16"/>
+              <rect class="site-bar" x="32" y="12" width="45" height="9" rx="4.5"/>
+            </g>
+            <g class="site-sheet" transform="translate(259.5 17.5) scale(-1 1) rotate(-10)">
+              <rect class="site-face" x=".75" y=".75" width="90" height="86.5" rx="16"/>
+              <rect class="site-bar" x="32" y="12" width="45" height="9" rx="4.5"/>
+            </g>
+            <rect class="site-face site-preview" x="50" y="1.75" width="158" height="99.25" rx="19"/>
+            <rect class="site-bar" x="95.25" y="13" width="67.5" height="9" rx="4.5"/>
+            <g id="site-globe" stroke="#49d4ff" stroke-width="3">
+              <circle cx="129" cy="50.5" r="13.5" fill="#bedfe9"/>
+              <ellipse cx="129" cy="50.5" rx="5.65" ry="13.5" fill="none"/>
+              <path d="M115.5 50.5h27" fill="none"/>
+            </g>
+            <g id="site-monogram" display="none">
+              <rect x="113" y="34.5" width="32" height="32" rx="6" fill="var(--accent-panel)"/>
+              <text id="site-initial" x="129" y="51" text-anchor="middle" dominant-baseline="central" fill="var(--accent-text)" font-size="21"></text>
+            </g>
+            <text class="site-address" x="129" y="83.25" text-anchor="middle" textLength="42" lengthAdjust="spacingAndGlyphs">www</text>
+          </svg>
+          <p id="work-title"></p>
+          <button type="button" class="quiet-btn" id="edit-work" aria-haspopup="dialog"></button>
+        </div>
+      </section>
+      <section class="profile-section activity"><div class="section-head"><h2>Token 活动</h2><div class="segments" role="group" aria-label="热力图统计方式"><button type="button" data-mode="daily">每天</button><button type="button" data-mode="weekly">每周</button><button type="button" data-mode="cumulative">累计总量</button></div></div>
+        <div class="activity-box"><div id="heat" class="heat" aria-label="年度活动热力图"></div><div id="months" class="month-labels" aria-hidden="true"></div>
+        </div>
+      </section>
+      <section id="plugins-area" class="profile-section plugins"><div class="section-head"><h2>热门插件</h2></div><div id="plugin-list" class="plugin-list"></div></section>
+      <section id="profile-insights" class="profile-section insights" aria-labelledby="insights-title">
+        <div class="section-head"><h2 id="insights-title">洞察</h2></div>
+        <dl class="insight-list">
+          <div><dt>快速模式</dt><dd>占运行次数的 <span id="fast-share"></span></dd></div>
+          <div><dt>最常用的推理强度</dt><dd id="reasoning-summary"></dd></div>
+          <div><dt>已探索技能数</dt><dd id="explored-skills"></dd></div>
+          <div><dt>使用的技能总数</dt><dd id="skill-uses"></dd></div>
+        </dl>
+      </section>
+    </section>
+    <section id="deepseek" class="billing" aria-label="DeepSeek 消费页" hidden>
+      <header class="bill-heading"><h1>用量信息</h1>
+        <div class="bill-note">所有日期均按 CDT / EST 时间显示，数据可能有 5 分钟延迟。
+          <details class="balance-info timezone-info"><summary aria-label="用量时间说明">?</summary>
+            <p>当前模拟范围为 <span id="bill-period"></span>。本地修改即时显示。</p>
+          </details>
+        </div>
+      </header>
+      <section class="balance-card"><div><div class="balance-title">
+        <div class="balance-label"><span class="metric-label">充值余额</span><details class="balance-info"><summary aria-label="充值余额说明">?</summary><p>当前模拟可用的余额，可以在设置里修改。</p></details></div>
+        <button type="button" id="balance-alert" class="alert-tag"><span id="balance-status"></span> <span>去设置</span></button></div>
+        <div class="balance-value"><span id="balance"></span><span class="currency">CNY</span></div></div>
+      </section>
+      <div class="bill-controls"><div class="filters"><label class="range-chip"><span>时间维度</span><select id="range" aria-label="时间维度"><option value="1">单日（按小时）</option><option value="7">近 7 天</option><option value="14">近 14 天</option><option value="30" selected>近 30 天</option></select></label>
+        <label class="range-chip" id="bill-day-field" hidden><span>日期</span><input id="bill-day" type="date" required aria-label="按小时查看的日期"></label>
+        <span class="source-chip"><span>API Key</span><b>DeepSeek Harness (App-managed)</b></span></div>
+        <div class="bill-actions"><button type="button" id="bill-export" class="bill-export">导出</button>
+          <details id="bill-more" class="bill-more"><summary aria-label="更多操作"><span aria-hidden="true">⋮</span></summary>
+            <div class="bill-menu"><button type="button" id="bill-csv">导出明细（CSV）</button><button type="button" id="bill-settings">设置</button></div>
+          </details>
+        </div>
+      </div>
+      <div class="bill-stats" aria-label="消费汇总">
+        <article class="bill-stat"><span class="metric-label">消费金额</span><div class="stat-line"><strong id="spend"></strong><span class="currency">CNY</span></div></article>
+        <article class="bill-stat"><span class="metric-label">API 请求次数</span><div class="stat-line"><strong id="requests"></strong><span class="currency">次</span></div></article>
+        <article class="bill-stat"><span class="metric-label">Tokens</span><div class="stat-line"><strong id="tokens"></strong></div></article>
+      </div>
+      <section class="chart-card expense-chart"><div class="chart-head"><h2>消费金额 <small>（CNY）</small></h2><b id="chart-fee"></b></div>
+        <div class="chart-frame" id="cost-plot"></div>
+      </section>
+      <section class="breakdown"><div class="section-head"><h2>deepseek-flash</h2></div>
+        <div class="model-plots">
+          <article class="chart-card"><div class="chart-head"><h3>API 请求次数</h3><b id="flash-requests"></b></div><div id="req-plot" class="chart-frame mini-frame"></div></article>
+          <article class="chart-card"><div class="chart-head"><h3>Tokens</h3><b id="flash-tokens"></b></div><div id="token-plot" class="chart-frame mini-frame"></div></article>
+        </div>
+      </section>
+      <div class="model-plots tool-models">
+        <section class="breakdown"><div class="section-head"><h2>tool-search</h2></div>
+          <article class="chart-card"><div class="chart-head"><h3>API 请求次数</h3><b id="tool-requests"></b><span class="service-tokens">Tokens <b id="tool-tokens"></b></span></div><div id="tool-plot" class="chart-frame mini-frame"></div></article>
+        </section>
+        <section class="breakdown"><div class="section-head"><h2>server-tool-search</h2></div>
+          <article class="chart-card"><div class="chart-head"><h3>API 请求次数</h3><b id="server-requests"></b><span class="service-tokens">Tokens <b id="server-tokens"></b></span></div><div id="server-plot" class="chart-frame mini-frame"></div></article>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="profile-tip" class="profile-tip" role="tooltip" hidden><span id="tip-label"></span><strong id="tip-value"></strong></div>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="settings-form" novalidate>
+    <div class="dialog-title"><div><h2 id="settings-title">设置</h2><p id="edit-scope"></p></div><button type="button" id="close-settings" class="icon-btn" aria-label="关闭设置"><i data-icon="close"></i></button></div>
+    <div class="dialog-fields">
+      <div class="fields appearance-fields">
+        <label class="field"><span>显示模式</span><select id="appearance" name="appearance"><option value="dark">深色</option><option value="light">浅色</option></select></label>
+        <label class="field" id="accent-field"><span>Codex 主页配色</span><select id="profile-theme" name="theme"><option value="blue">经典蓝</option><option value="orange">琥珀橙</option><option value="green">松石绿</option><option value="purple">紫罗兰</option><option value="rose">玫瑰红</option></select></label>
+        <label class="field" id="profile-surface-field"><span>Codex 深色背景</span><select name="profileSurface"><option value="native">原版深灰</option><option value="warm">截图暖灰</option></select></label>
+        <label class="field" id="bill-shade-field"><span>DeepSeek 深色背景</span><select name="billShade"><option value="ink">实机深黑</option><option value="graphite">截图深灰</option></select></label>
+      </div>
+      <div id="codex-fields" class="fields">
+        <fieldset id="avatar-settings" class="avatar-settings">
+          <legend>个人头像</legend>
+          <div class="avatar-controls"><img id="avatar-preview" width="52" height="52" alt="头像预览">
+            <button type="button" id="avatar-choose" class="quiet-btn">选择图片</button>
+            <button type="button" id="avatar-reset" class="text-button">恢复默认</button>
+          </div>
+          <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" hidden>
+          <span id="avatar-error" class="error" role="alert" hidden></span>
+        </fieldset>
+        <label class="field"><span>累计 Token 数</span><input name="codex" maxlength="55" autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>单日 Token 使用峰值</span><input name="peak" maxlength="55" autocomplete="off" spellcheck="false" aria-describedby="activity-hint"></label>
+        <label class="field"><span>活动开始日期</span><input name="start" type="date" required></label>
+        <label class="field"><span>活动截止日期</span><input name="end" type="date" required></label>
+        <label class="field full" id="activity-year-field" hidden><span>热力图显示范围</span><select name="year"></select></label>
+        <div class="distribution-field"><div><p id="activity-hint">支持万、亿和完整整数。每日用量在所选日期内随机分配。</p><p id="distribution-status" role="status"></p></div><button type="button" class="quiet-btn" id="regenerate">重新生成</button></div>
+        <label class="field"><span>昵称</span><input name="name" maxlength="36"></label><label class="field"><span>用户名</span><input name="handle" maxlength="45"></label>
+        <label class="field"><span>最长任务（分钟）</span><input name="minutes" inputmode="numeric" type="text" maxlength="7"></label>
+        <label class="field site-field"><span>站点名称</span><input name="featured" maxlength="60" placeholder="输入站点名称"></label>
+        <fieldset id="plugin-picker" class="plugin-picker"><legend>展示的热门插件</legend><div id="plugin-options"></div></fieldset>
+        <fieldset id="insight-settings" class="insight-settings">
+          <legend>洞察</legend>
+          <div class="fields">
+            <label class="field"><span>快速模式占比（%）</span><input name="fastPercent" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+            <label class="field"><span>最常用的推理强度</span><select name="reasoning"><option>低</option><option>中</option><option>高</option><option>极高</option></select></label>
+            <label class="field"><span>该推理强度占比（%）</span><input name="reasoningPercent" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+            <label class="field"><span>已探索技能数</span><input name="exploredSkills" type="text" maxlength="16" inputmode="numeric"></label>
+            <label class="field"><span>使用的技能总数</span><input name="skillUses" type="text" maxlength="16" inputmode="numeric"></label>
+          </div>
+        </fieldset>
+      </div>
+      <div id="deepseek-fields" class="fields">
+        <label class="field full"><span>数据匹配方式</span><select name="billEditing" aria-describedby="bill-match-hint">
+          <option value="auto">自动估算 · 修改任意一项联动</option><option value="manual">手动填写</option>
+        </select></label>
+        <label class="field full" id="bill-workload-field" hidden><span>用量场景</span><select name="billWorkload" aria-describedby="bill-match-hint">
+          <option value="chat">普通对话</option><option value="harness">长上下文 · 高缓存</option>
+        </select><small id="bill-match-hint"></small></label>
+        <label class="field full"><span>近 30 天 Token 数</span><input name="tokens" maxlength="55" autocomplete="off" spellcheck="false"><small>支持万、亿、K、M、B、T。</small></label>
+        <label class="field"><span>近 30 天消费金额（元）</span><input name="spend" inputmode="decimal" type="text" maxlength="36"></label>
+        <label class="field"><span>近 30 天请求次数</span><input name="requests" inputmode="text" type="text" maxlength="36"></label>
+        <label class="field"><span>充值余额（元）</span><input name="balance" inputmode="decimal" type="text" maxlength="36"></label>
+        <label class="field"><span>余额预警阈值（元）</span><input name="alertAt" inputmode="decimal" type="text" maxlength="36" placeholder="留空关闭"></label>
+        <label class="field"><span>统计截止日期</span><input type="date" name="billEnd" required></label>
+        <div class="distribution-field"><div><p>将总量随机分到各服务、日期和小时，保存后固定。</p><p id="bill-distribution-status" role="status"></p></div><button type="button" class="quiet-btn" id="regenerate-bill">重新分配</button></div>
+      </div>
+      <span id="form-error" class="error" role="alert" hidden></span>
+    </div>
+    <div class="dialog-footer"><button type="button" id="reset-view" class="text-button">填入示例值</button><button type="button" id="cancel" class="quiet-btn">取消</button><button type="submit" id="apply-edit" class="apply">应用修改</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div><noscript>请启用浏览器的 JavaScript 以使用本地模拟器。</noscript>
+<script>/*LOGIC*/</script>
+</body></html>
