@@ -27,9 +27,18 @@ const Snapshot = (() => {
       const st=getComputedStyle(node),[x,y,w,h]=box(node);
       if(st.display==='none'||st.visibility==='hidden'||!w||!h)return;
       if(node.localName==='img' && node.naturalWidth){
-  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,Math.min(w,h)/2);ctx.clip();
-  ctx.drawImage(node,x,y,w,h);ctx.restore();return;
-}
+        ctx.save();ctx.beginPath();
+        if(st.clipPath.startsWith('polygon(')){
+          st.clipPath.slice(8,-1).split(',').forEach((pair,i)=>{
+            const [a,b]=pair.trim().split(/\s+/).map(parseFloat);
+            ctx[i?'lineTo':'moveTo'](x+w*a/100,y+h*b/100);
+          });
+        }else{
+          const radius=parseFloat(st.borderTopLeftRadius);
+          ctx.roundRect(x,y,w,h,st.borderTopLeftRadius.endsWith('%')?w*radius/100:radius);
+        }
+        ctx.clip();ctx.drawImage(node,x,y,w,h);ctx.restore();return;
+      }
       if(node.localName==='svg'){
         const copy=node.cloneNode(true),src=[node,...node.querySelectorAll('*')],dst=[copy,...copy.querySelectorAll('*')];
         src.forEach((n,i)=>{const s=getComputedStyle(n);for(const k of markers)if(s.getPropertyValue(k))dst[i].style.setProperty(k,s.getPropertyValue(k));});

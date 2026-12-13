@@ -8,6 +8,43 @@ function load() {
   return runInNewContext(source('../src/model.js')+'\n'+source('../src/data.js')+'\nUsage');
 }
 const sum = (rows, k) => rows.reduce((s, r) => s+r[k],0);
+test('the compact profile keeps the default five statistics and omits an unspecified duration',()=>{
+  const u=load(),raw=u.example();
+  function metrics(minutes,codex='123456789',peak='11111111'){
+    const p=u.parse({...raw,minutes,codex,peak});
+    return u.metrics(u.profile(p),p.minutes);
+  }
+  const rows=metrics('244');
+  assert.equal(rows.length,5);
+  assert.equal(rows[0][0],'1.2亿');
+  assert.equal(rows[1][0],'1111.1万');
+  assert.equal(rows[1].slice(1).join(''),'Token 用量峰值');
+  assert.equal(rows[2][0].join(' '),'4 小时 4 分');
+  assert.equal(metrics('45')[2][0].join(' '),'45 分钟');
+  assert.equal(metrics('1510')[2][0].join(' '),'1 天 1 小时');
+  assert.equal(metrics('1440')[2][0].join(' '),'1 天');
+  for(const duration of ['','0'])assert.equal(metrics(duration).length,4);
+  assert.equal(metrics('10','0','0').length,4);
+});
+test('optional chats preserve old settings and add up across daily, weekly and cumulative views',()=>{
+  const u=load(),legacy=u.example();
+  delete legacy.chats;delete legacy.avatarShape;
+  const p=u.parse(u.migrate(legacy)),previous=u.profile(p);
+  assert.equal(p.avatarShape,'circle');
+  assert.equal(previous.chats,null);
+  for(const codex of [legacy.codex,'0']){
+    const q=u.parse(u.migrate({...legacy,codex,peak:codex==='0'?'0':legacy.peak,chats:'107',avatarShape:'flower'}));
+    assert.equal(q.avatarShape,'flower');
+    const next=u.profile(q);
+    if(q.codex)assert.deepEqual(next.values,previous.values);
+    assert.equal(next.chats.reduce((a,b)=>a+b),107);
+    const activity={from:q.from,values:next.chats};
+    assert.equal(sum(u.activityWindow(activity,q.end,'daily').cells,'value'),107);
+    assert.equal(sum(u.activityColumns(activity,q.end,'weekly').weeks,'value'),107);
+    assert.equal(u.activityColumns(activity,q.end,'cumulative').weeks.at(-1).value,107);
+  }
+  assert.throws(()=>u.parse({...u.example(),chats:'-1'}));
+});
 test('an existing saved bill keeps every daily and hourly account total when services are added',()=>{
   const u=load(),stored={...u.example(),tokens:'22222222222',requests:'97003',spend:'135.70',billMatch:'manual',billSeed:'112'};
   delete stored.billPattern;

@@ -40,7 +40,7 @@ const Usage = ((profileDefaults={name:'本地玩家',handle:'local-player',stora
     return {codex:'101.8亿',tokens:String(referenceBill.tokens),spend:(referenceBill.spend/100).toFixed(2),requests:String(referenceBill.requests),balance:'16.80',avatar:'',
       billMatch:'manual',billEditing:'auto',billWorkload:'chat',billSeed:'sample',billPattern:'services',start:'2026-10-19',end:'2026-12-06',peak:'9.2亿',seed:'sample',year:'',
       billEnd:'2026-12-06',theme:'blue',appearance:'dark',profileSurface:profileDefaults.profileSurface||'native',billShade:'ink',name:profileDefaults.name,handle:profileDefaults.handle,minutes:'244',featured:'',plugins:['writing-style'],alertAt:'',
-      fastPercent:'4',reasoning:'极高',reasoningPercent:'50',exploredSkills:'32',skillUses:'262'};
+      avatarShape:'circle',chats:'',fastPercent:'4',reasoning:'极高',reasoningPercent:'50',exploredSkills:'32',skillUses:'262'};
   }
   function field(key, fn){
     try{return fn();}catch(e){e.field=key;throw e;}
@@ -170,7 +170,9 @@ const Usage = ((profileDefaults={name:'本地玩家',handle:'local-player',stora
       billSeed:fixed.billSeed==='sample'?'sample':field('billSeed',()=>Sim.integer(fixed.billSeed,'账单分布编号',0,4294967295)),
       billPattern:fixed.billPattern==='classic'?'classic':'services',
       ...billingInputs(fixed),billEditing:fixed.billEditing==='manual'?'manual':'auto',balance:currency(fixed.balance,'balance','充值余额'),
-      minutes:field('minutes',()=>Sim.integer(fixed.minutes,'最长任务分钟数',0,525600)),end,stop,
+      minutes:String(fixed.minutes).trim()===''?0:field('minutes',()=>Sim.integer(fixed.minutes,'最长任务分钟数',0,525600)),end,stop,
+      chats:String(fixed.chats).trim()===''?null:field('chats',()=>Sim.integer(fixed.chats,'聊天总数',0,Number.MAX_SAFE_INTEGER)),
+      avatarShape:['square','flower'].includes(fixed.avatarShape)?fixed.avatarShape:'circle',
       alertAt:String(fixed.alertAt).trim()===''?null:currency(fixed.alertAt,'alertAt','余额预警阈值'),
       name:String(fixed.name).trim().slice(0,36)||'本地用户',handle:String(fixed.handle).trim().replace(/^@+/,'').slice(0,45)||'local',
       featured:String(fixed.featured).trim().slice(0,60),avatar:localAvatar(fixed.avatar),
@@ -219,7 +221,8 @@ const Usage = ((profileDefaults={name:'本地玩家',handle:'local-player',stora
     const values=sample&&Math.max(...sample)===p.peak?sample:generateValues(p);
     let current=0,longest=0;
     for(const n of values){current=n?current+1:0;longest=Math.max(current,longest);}
-    return {from:p.from,values,total:p.codex,peak:p.peak,current,longest,
+    const chats=p.chats==null?null:Sim.distribute(p.chats,p.codex?values:Array.from(values,()=>1));
+    return {from:p.from,values,total:p.codex,peak:p.peak,current,longest,chats,
       get history(){return Array.from(values,(tokens,i)=>({date:Sim.iso(p.from+i*DAY),tokens}));}};
   }
   function reshuffleSeed(stats,entropy){
@@ -428,9 +431,20 @@ const Usage = ((profileDefaults={name:'本地玩家',handle:'local-player',stora
     }
     return {days,...billSummary(days),start:days[0].date,end:days.at(-1).date};
   }
-  function short(n,digits=2){
-    for(const [factor,unit] of [[1e12,'万亿'],[1e8,'亿'],[1e4,'万']])if(n>=factor)return Number((n/factor).toFixed(digits))+unit;
-    return String(n);
+  const compact=new Intl.NumberFormat('zh-CN',{notation:'compact',maximumFractionDigits:1});
+  const short=n=>compact.format(n);
+  function metrics(stats,minutes){
+    const rows=[[short(stats.total),'累计 ','Token 数'],[short(stats.peak),'Token ','用量峰值']];
+    if(stats.total&&minutes){
+      const days=Math.floor(minutes/1440),hours=Math.floor(minutes/60)%24,rest=minutes%60;
+      const time=[];
+      if(days)time.push(days+' 天');
+      if(hours)time.push(hours+' 小时');
+      if(!days&&rest)time.push(rest+(hours?' 分':' 分钟'));
+      rows.push([time,'最长','任务用时']);
+    }
+    rows.push([stats.longest+' 天','最长','连续天数'],[stats.current+' 天','当前','连续天数']);
+    return rows;
   }
   function scaled(n,digits=1){
     for(const [factor,unit] of [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=factor)return Number((n/factor).toFixed(digits))+unit;
@@ -443,5 +457,5 @@ const Usage = ((profileDefaults={name:'本地玩家',handle:'local-player',stora
     return whole?2*Math.ceil(tick/2):tick;
   }
   const theme=id=>['blue','orange','green','purple','rose'].includes(id)?id:'blue';
-  return {storageKey:profileDefaults.storageKey,example,migrate,parse,profile,reshuffleSeed,activityWindow,activityColumns,calendar,billing,billingInputs,isExampleBill,workloads,short,scaled,ceiling,theme,pluginCatalog,int:n=>countFormatter.format(n),yuan:c=>amountFormatter.format(c/100)};
+  return {storageKey:profileDefaults.storageKey,example,migrate,parse,profile,metrics,reshuffleSeed,activityWindow,activityColumns,calendar,billing,billingInputs,isExampleBill,workloads,short,scaled,ceiling,theme,pluginCatalog,int:n=>countFormatter.format(n),yuan:c=>amountFormatter.format(c/100)};
 })();

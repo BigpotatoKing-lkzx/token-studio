@@ -114,18 +114,23 @@
   window.addEventListener('scroll',positionProfileTip,{passive:true});
   window.addEventListener('resize',positionProfileTip);
 
+  const petals=Array.from({length:144},(_,i)=>{
+    const a=i*Math.PI/72,r=47+3*Math.cos(a*10);
+    return [50+r*Math.cos(a),50+r*Math.sin(a)].map(n=>n.toFixed(2)+'%').join(' ');
+  });
+  function shapePortrait(image,shape){
+    image.style.borderRadius=shape==='square'?'24%':shape==='flower'?'0':'50%';
+    image.style.clipPath=shape==='flower'?'polygon('+petals.join(',')+')':'none';
+  }
   function profile(){
     const portrait=data.avatar||defaultPortrait;
     if($('portrait').getAttribute('src')!==portrait)$('portrait').src=portrait;
     $('name').textContent=data.name;$('handle').textContent='@'+data.handle;
-    const mins=stats.total?data.minutes:0,hrs=Math.floor(mins/60),rest=mins%60;
-    const time=[hrs?hrs+' 小时':'',rest||!hrs?rest+' 分':''].filter(Boolean);
-    const metrics=[
-      [Usage.short(stats.total),'累计 ','Token 数'],
-      [Usage.short(stats.peak),'Token ','使用峰值'],
-      [time,'最长','任务用时'],
-      [stats.longest+' 天','最长','连续天数'],[stats.current+' 天','当前','连续天数']
-    ];
+    shapePortrait($('portrait'),data.avatarShape);
+    $('edit-profile').style.borderRadius=data.avatarShape==='square'?'24%':'50%';
+    $('chat-row').hidden=data.chats===null;
+    $('chat-count').textContent=data.chats===null?'':Usage.int(data.chats);
+    const metrics=Usage.metrics(stats,data.minutes);
     $('profile-stats').replaceChildren(...metrics.map(([value,prefix,term])=>{
       const item=document.createElement('div');
       item.className='profile-stat';
@@ -163,26 +168,28 @@
     heatmap();
   }
   const monthDay=date=>Number(date.slice(5,7))+'月'+Number(date.slice(8))+'日';
-  function describeUsage(node,date,value,tipLabel,period,lastDay){
+  function describeUsage(node,date,value,tipLabel,period,lastDay,chats){
     node.dataset.date=date;
     node.dataset.tipLabel=tipLabel;
-    node.dataset.tipValue=Usage.short(value,1)+' 个 Token';
-    node.setAttribute('aria-label',period+'，'+Usage.int(value)+' 个 Token');
+    const extra=chats==null?'':Usage.int(chats)+' 次聊天';
+    node.dataset.tipValue=(extra?extra+'\n':'')+Usage.short(value)+' 个 Token';
+    node.setAttribute('aria-label',[period,extra,Usage.int(value)+' 个 Token'].filter(Boolean).join('，'));
     node.setAttribute('role','img');
     node.tabIndex=date===lastDay?0:-1;
   }
   function dailyActivity(grid,year,lastDay){
     const {cells,months}=Usage.activityWindow(stats,data.end,'daily',data.year);
+    const chatCells=stats.chats&&Usage.activityWindow({from:stats.from,values:stats.chats},data.end,'daily',data.year).cells;
     const max=Math.max(1,...cells.filter(d=>d.inYear).map(d=>d.value));
     grid.style.setProperty('--columns',cells.length/7);
-    grid.replaceChildren(...cells.map(d=>{
+    grid.replaceChildren(...cells.map((d,i)=>{
       const square=document.createElement('span');
       const available=d.inYear&&d.date<=data.end;
       square.className=available?'heat-cell':'heat-cell outside';
       square.dataset.level=String(d.value?1+[.19,.29,.38].filter(t=>d.value/max>=t).length:0);
       if(available){
         const showYear=data.start.slice(0,4)!==data.end.slice(0,4)||!d.date.startsWith(year);
-        describeUsage(square,d.date,d.value,(showYear?d.date.slice(0,4)+' 年 · ':'')+monthDay(d.date),d.date,lastDay);
+        describeUsage(square,d.date,d.value,(showYear?d.date.slice(0,4)+'年':'')+monthDay(d.date),d.date,lastDay,chatCells?.[i].value);
       }else square.setAttribute('aria-hidden','true');
       return square;
     }));
@@ -190,15 +197,16 @@
   }
   function weeklyActivity(grid,lastDay){
     const {weeks,months}=Usage.activityColumns(stats,data.end,mode,data.year);
+    const chatWeeks=stats.chats&&Usage.activityColumns({from:stats.from,values:stats.chats},data.end,mode,data.year).weeks;
     const prefix=mode==='cumulative'?'累计至 ':'';
     grid.style.setProperty('--columns',weeks.length);
-    grid.replaceChildren(...weeks.map(week=>{
+    grid.replaceChildren(...weeks.map((week,i)=>{
       const column=document.createElement('span');
       column.className='heat-column';
       column.dataset.weekStart=week.start;
       if(week.available){
-        const label=prefix+week.start.slice(0,4)+'年'+monthDay(week.start)+' 起的一周';
-        describeUsage(column,week.end,week.value,label,prefix+week.start+' 至 '+week.end,lastDay);
+        const label=prefix+week.start.slice(0,4)+'年'+monthDay(week.start)+'起的一周';
+        describeUsage(column,week.end,week.value,label,prefix+week.start+' 至 '+week.end,lastDay,chatWeeks?.[i].value);
       }else column.setAttribute('aria-hidden','true');
       for(let row=0;row<7;row++){
         const tile=document.createElement('span');
@@ -216,7 +224,9 @@
     const grid=$('heat'),year=data.year||data.end.slice(0,4);
     const lastDay=year===data.end.slice(0,4)?data.end:year+'-12-31';
     grid.dataset.view=mode;
-    grid.setAttribute('aria-label',(data.year?year+' 年':'截至 '+data.end+' 的最近 52 周')+' Token 活动 · '+({daily:'每天',weekly:'每周',cumulative:'累计总量'})[mode]);
+    const heading=stats.chats?'活动':'Token 活动';
+    $('activity-title').textContent=heading;
+    grid.setAttribute('aria-label',(data.year?year+' 年':'截至 '+data.end+' 的最近 52 周')+' '+heading+' · '+({daily:'每天',weekly:'每周',cumulative:'累计总量'})[mode]);
     const months=mode==='daily'?dailyActivity(grid,year,lastDay):weeklyActivity(grid,lastDay);
     $('months').replaceChildren(...months.map((month,i)=>{
       const label=document.createElement('span');label.textContent=month+'月';
@@ -326,7 +336,7 @@
   }).observe($('cost-plot'));
   const form=$('settings-form'),dialog=$('settings');
   const keys={codex:['codex','peak','start','end','year','name','handle','minutes','featured','theme','appearance','profileSurface',
-      'fastPercent','reasoning','reasoningPercent','exploredSkills','skillUses'],
+      'avatarShape','chats','fastPercent','reasoning','reasoningPercent','exploredSkills','skillUses'],
     deepseek:['tokens','spend','requests','balance','alertAt','billEnd','appearance','billShade','billEditing','billWorkload']};
   const billNumbers=['tokens','requests','spend'];
   const billEditors=[...billNumbers,'balance','alertAt'];
@@ -361,6 +371,7 @@
     rememberBillValues();
   }
   let pendingAvatar='',avatarJob=0;
+  form.elements.avatarShape.onchange=()=>shapePortrait($('avatar-preview'),form.elements.avatarShape.value);
   function showAvatarPreview(value){
     pendingAvatar=value;
     $('avatar-preview').src=value||defaultPortrait;
@@ -448,6 +459,7 @@
     for(const k of keys[activePage])form.elements.namedItem(k).value=raw[k];
     if(activePage==='codex'){
       resetAvatarDraft(raw.avatar||'');
+      shapePortrait($('avatar-preview'),raw.avatarShape);
       yearOptions(raw.year);pendingSeed=raw.seed;
       $('distribution-status').textContent='';
       for(const box of pluginBoxes)box.checked=raw.plugins.includes(box.value);
@@ -545,7 +557,7 @@
         parsed.seed=freshSeed();next.seed=String(parsed.seed);
       }
     }
-    if(changed||parsed.seed!==data.seed)stats=Usage.profile(parsed);
+    if(changed||parsed.seed!==data.seed||parsed.chats!==data.chats)stats=Usage.profile(parsed);
     draft=next;data=parsed;
     let saved=true;try{localStorage.setItem(STORAGE,JSON.stringify(draft));}catch{saved=false;}
     if(activePage==='deepseek'){count=30;$('bill-day').value=data.billEnd;}

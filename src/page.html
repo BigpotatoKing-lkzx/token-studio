@@ -56,7 +56,7 @@
           <button type="button" class="quiet-btn" id="edit-work" aria-haspopup="dialog"></button>
         </div>
       </section>
-      <section class="profile-section activity"><div class="section-head"><h2>Token 活动</h2><div class="segments" role="group" aria-label="热力图统计方式"><button type="button" data-mode="daily">每天</button><button type="button" data-mode="weekly">每周</button><button type="button" data-mode="cumulative">累计总量</button></div></div>
+      <section class="profile-section activity"><div class="section-head"><h2 id="activity-title">Token 活动</h2><div class="segments" role="group" aria-label="热力图统计方式"><button type="button" data-mode="daily">每天</button><button type="button" data-mode="weekly">每周</button><button type="button" data-mode="cumulative">累计总量</button></div></div>
         <div class="activity-box"><div id="heat" class="heat" aria-label="年度活动热力图"></div><div id="months" class="month-labels" aria-hidden="true"></div>
         </div>
       </section>
@@ -64,6 +64,7 @@
       <section id="profile-insights" class="profile-section insights" aria-labelledby="insights-title">
         <div class="section-head"><h2 id="insights-title">洞察</h2></div>
         <dl class="insight-list">
+          <div id="chat-row" hidden><dt>聊天总数</dt><dd id="chat-count"></dd></div>
           <div><dt>快速模式</dt><dd>占运行次数的 <span id="fast-share"></span></dd></div>
           <div><dt>最常用的推理强度</dt><dd id="reasoning-summary"></dd></div>
           <div><dt>已探索技能数</dt><dd id="explored-skills"></dd></div>
@@ -140,13 +141,15 @@
           <span id="avatar-error" class="error" role="alert" hidden></span>
         </fieldset>
         <label class="field"><span>累计 Token 数</span><input name="codex" maxlength="55" autocomplete="off" spellcheck="false"></label>
-        <label class="field"><span>单日 Token 使用峰值</span><input name="peak" maxlength="55" autocomplete="off" spellcheck="false" aria-describedby="activity-hint"></label>
+        <label class="field"><span>单日 Token 用量峰值</span><input name="peak" maxlength="55" autocomplete="off" spellcheck="false" aria-describedby="activity-hint"></label>
         <label class="field"><span>活动开始日期</span><input name="start" type="date" required></label>
         <label class="field"><span>活动截止日期</span><input name="end" type="date" required></label>
         <label class="field full" id="activity-year-field" hidden><span>热力图显示范围</span><select name="year"></select></label>
         <div class="distribution-field"><div><p id="activity-hint">支持万、亿和完整整数。每日用量在所选日期内随机分配。</p><p id="distribution-status" role="status"></p></div><button type="button" class="quiet-btn" id="regenerate">重新生成</button></div>
         <label class="field"><span>昵称</span><input name="name" maxlength="36"></label><label class="field"><span>用户名</span><input name="handle" maxlength="45"></label>
-        <label class="field"><span>最长任务（分钟）</span><input name="minutes" inputmode="numeric" type="text" maxlength="7"></label>
+        <label class="field"><span>头像形状</span><select name="avatarShape"><option value="circle">圆形</option><option value="square">圆角方形</option><option value="flower">花形</option></select></label>
+        <label class="field"><span>聊天总数</span><input name="chats" inputmode="numeric" maxlength="16" placeholder="留空只显示 Token"></label>
+        <label class="field"><span>最长任务（分钟）</span><input name="minutes" inputmode="numeric" type="text" maxlength="7" placeholder="留空隐藏该项"></label>
         <label class="field site-field"><span>站点名称</span><input name="featured" maxlength="60" placeholder="输入站点名称"></label>
         <fieldset id="plugin-picker" class="plugin-picker"><legend>展示的热门插件</legend><div id="plugin-options"></div></fieldset>
         <fieldset id="insight-settings" class="insight-settings">
