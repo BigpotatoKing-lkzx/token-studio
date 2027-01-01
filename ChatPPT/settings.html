@@ -1,0 +1,244 @@
+<template id="account-menu">
+  <button id="account-summary" role="menuitem">
+    <span class="face" data-avatar></span>
+    <span class="identity"><strong data-nickname></strong><small data-plan-family></small></span>
+  </button>
+  <hr>
+  <button id="buddy-toggle" data-icon="buddy" role="menuitem"><span>隐藏智能伙伴</span></button>
+  <button id="invite" data-icon="invite" role="menuitem"><span>邀请好友</span></button>
+  <button id="personalize" data-icon="compass" role="menuitem"><span>个性化</span></button>
+  <button id="edit-profile" data-icon="circleUser" role="menuitem"><span>个人资料</span></button>
+  <button id="open-settings" data-icon="gear" role="menuitem"><span>设置</span><small>Ctrl+,</small></button>
+  <hr>
+  <button id="menu-help" data-icon="lifebuoy" role="menuitem"><span>帮助</span><i data-icon="right"></i></button>
+  <button id="logout" data-icon="logout" role="menuitem"><span>退出登录</span></button>
+</template>
+<template id="usage-menu">
+  <div class="usage-source"><span>额度来源：你的 <span data-plan-family></span> 套餐</span></div>
+  <hr>
+  <div id="quota-rows">
+    <button data-quota="five" role="menuitem"><span>5 小时限额</span><span>剩余 <span data-left="five"></span></span></button>
+    <button data-quota="weekly" role="menuitem"><span>每周限额</span><span>剩余 <span data-left="weekly"></span></span></button>
+    <button data-quota="credits" role="menuitem"><span>额度</span><span>额度：<span data-credits></span></span></button>
+  </div>
+  <hr>
+  <button id="open-usage" role="menuitem">管理用量</button>
+</template>
+<section id="settings" hidden aria-label="设置">
+  <div class="settings-rail">
+    <button id="close" data-icon="left">返回应用</button>
+    <label class="settings-query"><i data-icon="search"></i><input id="setting-search" type="search" autocomplete="off" placeholder="搜索设置" aria-label="搜索设置"></label>
+    <nav id="setting-tabs" aria-label="设置分类">
+      <div>个人</div>
+      <button data-page="general" data-icon="gear" data-terms="示例 项目 示例对话 记录 演示 虚构 通用 general 运行方式 标准 低配置 发送消息 enter 持续模式 持久模式 persistent /goal ∞ 可用的推理强度 可用推理级别 档位 轻度 中 高 极高 Max Ultra GPT-6.3 Astra">常规</button>
+      <button data-page="appearance" data-icon="paint" data-terms="深色 浅色 跟随系统 主题 动效 动画 侧栏 字号 字体 颜色 强调色">外观</button>
+      <button data-page="account" data-icon="user" data-terms="账户 头像 图片 昵称 姓名 套餐 订阅 plus pro 100 200 500 pro500 极速">个人资料</button>
+      <button data-page="usage" data-icon="chart" data-terms="剩余 余额 限额 额度 重置 5 小时 5小时 五小时 每周 1 周 订阅 Plus 圆环 计时 模拟 自动扣减 消耗 比例">用量与账单</button>
+      <button data-page="shortcuts" data-icon="keys" data-terms="按键 键盘 搜索聊天">快捷键</button>
+      <div>应用</div>
+      <button data-page="local" data-icon="screen" data-terms="模型 千问 Qwen GGUF 安装 导入 重新扫描 本地推理 离线 安装包 测试 温度 Token CPU 低配置 复核 思考 时间 回答">本地模型</button>
+      <button data-page="config" data-icon="sliders" data-terms="模型 推理强度 档位 套餐 订阅 Plus Pro 100 200 500 prox Ultra Codex Work 速度 快速 极速 超快 Fast Ultrafast GPT-6.3 GPT-6.2 Astra Sol">套餐与速度</button>
+      <button data-page="visibility" data-icon="eye" data-terms="显示模型 模型菜单 隐藏 勾选 模型选择 ChatGPT Codex GPT-Ada GPT-100 Astra 旧版模型">模型显示</button>
+      <button data-page="custom" data-icon="edit" data-terms="自定义模型 名字 名称 预设 企业 受邀 特邀 Voyager Ada GPT-Ada GPT100Astra GPT-100 Astra 娱乐 别名 虚构">自定义模型</button>
+      <button data-page="about" data-icon="info" data-terms="隐私 模拟 本地 版本 更新 下载 GitHub ChatPPT">关于</button>
+    </nav>
+  </div>
+  <div id="setting-scroll">
+    <div class="setting-page">
+      <div class="setting-head"><button id="page-list" class="icon" data-icon="left" aria-label="返回设置列表"></button><h1 id="page-title">常规</h1><span id="save-status" role="status"></span></div>
+      <section data-panel="general">
+        <h3>聊天</h3>
+        <div class="setting-card">
+          <div><label for="submit-key">发送消息<small>选择在输入框中发送消息的快捷键。</small></label><select id="submit-key"><option value="enter">Enter</option><option value="ctrl">Ctrl + Enter</option></select></div>
+          <div><button class="page-link open-tiers"><span>套餐与速度</span><span data-plan></span><i data-icon="right"></i></button></div>
+          <div><label for="show-examples">显示示例项目和对话<small>虚构内容与个人记录分开。关闭会清除未另存的示例续聊，个人记录不受影响。</small></label><input type="checkbox" id="show-examples" role="switch"></div>
+          <div><label for="show-suggestions">在 Codex 中显示建议<small>在新聊天的加号菜单中显示拆分开发步骤和检查代码。</small></label><input type="checkbox" id="show-suggestions" role="switch"></div>
+        </div>
+        <h3>推理</h3>
+        <div class="setting-card">
+          <div>
+            <label for="level-filter">可用的推理强度<small>选择在 ChatGPT 和 Codex 的滑杆中显示哪些档位。</small></label>
+            <button class="soft" id="level-filter" aria-expanded="false" aria-controls="level-choices"><span></span><i data-icon="down"></i></button>
+          </div>
+          <div id="level-choices" role="group" aria-label="可用的推理强度" hidden></div>
+          <div>
+            <label for="allow-infinity">持续模式<small>在 Codex 中选择 GPT-6.3 Astra 后，点击推理滑杆旁的 ∞ 开启。直接拖动 ∞ 或点击紫色轨道即可切回普通档位。</small></label>
+            <input type="checkbox" id="allow-infinity" role="switch">
+          </div>
+        </div>
+        <p>ChatPPT 只模拟档位和动效。每条消息由本地模型回复一次，不消耗在线额度。</p>
+        <h3>本地运行</h3>
+        <div class="setting-card">
+          <div><label for="power">运行方式<small id="budget"></small></label><select id="power"><option value="normal">标准</option><option value="lean">低配置</option></select></div>
+          <div><button id="to-local" class="page-link"><span>本地模型</span><span id="local-summary" class="muted"></span><i data-icon="right"></i></button></div>
+        </div>
+        <p>正在回复时，运行方式暂时锁定。切换后，下一条消息会重新加载模型。</p>
+      </section>
+      <section data-panel="appearance" hidden>
+        <h3>主题</h3>
+        <div class="skin-grid">
+          <button data-skin="light"><i></i>浅色</button><button data-skin="dark"><i></i>深色</button><button data-skin="auto"><i></i>跟随系统</button>
+        </div>
+        <select id="theme" hidden aria-label="外观"><option value="dark">深色</option><option value="light">浅色</option><option value="auto">跟随系统</option></select>
+        <h3>界面</h3>
+        <div class="setting-card">
+          <div class="accent-row"><span>强调色<small id="accent-value"></small></span><div id="accent-choices" role="group" aria-label="强调色"></div></div>
+          <div><label for="ui-font">界面字体</label><select id="ui-font"><option value="default">默认</option><option value="yahei">微软雅黑</option><option value="deng">等线</option><option value="mono">等宽</option></select></div>
+          <div><label for="text-size">对话字号</label><select id="text-size"><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option></select></div>
+          <div><label for="motion">动效<small>低配置模式会自动减少动效。</small></label><select id="motion"><option value="on">开启动效</option><option value="auto">跟随系统</option><option value="off">减少动效</option></select></div>
+          <div><span>侧栏宽度<small>拖动侧栏边缘可自由调整。</small></span><button class="soft" id="rail-reset">恢复默认</button></div>
+        </div>
+      </section>
+      <section data-panel="account" hidden>
+        <h3>账户</h3>
+        <div class="setting-card">
+          <div class="avatar-line">
+            <button class="face" data-avatar id="avatar-view" title="更换头像" aria-label="更换头像"></button>
+            <div class="identity"><strong data-nickname></strong><small data-plan></small></div>
+            <div class="avatar-actions"><button class="soft" id="avatar-new">更换头像</button><button class="soft" id="avatar-default" hidden>恢复默认</button></div>
+            <input id="avatar-file" type="file" hidden accept="image/png,image/jpeg,image/webp">
+          </div>
+          <div><label for="nickname">昵称</label><input id="nickname" maxlength="24" autocomplete="off" placeholder="本地用户"></div>
+          <div><button class="page-link open-tiers"><span>试用快速与极速</span><i data-icon="right"></i></button></div>
+          <div><label for="account-plan">套餐</label><div class="plan-edit"><select id="account-plan"><option>Free</option><option>Go</option><option>Plus</option><option>Pro</option><option>Pro 100</option><option>Pro 200</option><option>Pro 500</option><option>Business</option><option>Enterprise</option><option>Edu</option><option value="custom">自定义</option></select><input hidden id="custom-plan" aria-label="自定义套餐" maxlength="22" placeholder="套餐名称"></div></div>
+        </div>
+        <p>可选择 JPG、PNG 或 WebP。头像会居中裁成正方形，缩小后和昵称一起保存在此设备。</p>
+        <h3>用量</h3>
+        <div class="setting-card"><button class="page-link" id="profile-usage"><span>剩余额度</span><span class="muted" data-credits></span><i data-icon="right"></i></button></div>
+      </section>
+      <section data-panel="usage" hidden>
+        <h3>套餐</h3>
+        <div class="setting-card"><button class="page-link" id="change-plan"><span>我的套餐</span><span data-plan></span><i data-icon="right"></i></button></div>
+        <p id="plan-speeds" hidden></p>
+        <h3>常规用量限制</h3>
+        <div class="setting-card quota-summary">
+          <div class="limit-line" id="five-hour">
+            <span>5 小时使用限额</span>
+            <div class="limit-amount">
+              <small id="five-manual">重置时间 <input type="time" id="resetTime" aria-label="5 小时重置时间"></small>
+              <small id="five-countdown" hidden></small>
+              <label>剩余 <input id="five" inputmode="decimal" maxlength="6" aria-label="5 小时剩余百分比"> %</label>
+            </div>
+            <progress max="100" data-progress="five" aria-label="5 小时剩余用量"></progress>
+          </div>
+          <div class="limit-line">
+            <span>每周使用限额</span>
+            <div class="limit-amount">
+              <small id="weekly-manual">重置时间 <input type="date" id="resetDate" aria-label="每周重置日期"><input type="time" id="weeklyResetTime" aria-label="每周重置时刻"></small>
+              <small id="weekly-countdown" hidden></small>
+              <label>剩余 <input id="weekly" inputmode="decimal" maxlength="6" aria-label="每周剩余百分比"> %</label>
+            </div>
+            <progress max="100" data-progress="weekly" aria-label="每周剩余用量"></progress>
+          </div>
+        </div>
+        <p id="quota-manual">点击数字调整剩余比例。每周重置时间按本机日期和时刻显示，日期过后按同一星期几循环。手动模式下聊天和倒计时都不会改变额度。</p>
+        <div id="plus-demo" hidden>
+          <h3>Plus 用量模拟</h3>
+          <div class="setting-card">
+            <div><label for="quota-switch">自动扣减与重置<small>ChatGPT 和 Codex 共用。5 小时与每周额度分别恢复。</small></label><input type="checkbox" role="switch" id="quota-switch"></div>
+            <div id="quota-costs" hidden>
+              <label>每次扣减 5 小时额度<span><input id="fiveCost" inputmode="decimal" maxlength="6" aria-label="每次扣减 5 小时额度的百分比"> %</span></label>
+              <label>每次扣减每周额度<span><input id="weeklyCost" inputmode="decimal" maxlength="6" aria-label="每次扣减每周额度的百分比"> %</span></label>
+            </div>
+          </div>
+          <p id="demo-rates" hidden>每次成功回复按上面的演示比例扣减，范围为 0.1% 到 100%。即时文本、停止、失败和本地模型测试不计。任一周期耗尽时，仍可使用 ChatGPT 即时。把剩余比例改为 100% 可重开该周期。</p>
+        </div>
+        <h3>额度</h3>
+        <div class="setting-card"><div><label for="credits">可用额度<small>当前余额 <span data-credits></span></small></label><input inputmode="decimal" id="credits" maxlength="22"></div></div>
+        <p>余额与限额均为本机模拟，不会扣除真实额度或产生费用。</p>
+      </section>
+      <section data-panel="shortcuts" hidden>
+        <h3>常用操作</h3><div id="shortcut-list" class="setting-card"></div>
+      </section>
+      <section data-panel="local" hidden>
+        <h3>当前模型</h3>
+        <div class="setting-card local-card">
+          <div class="model-row">
+            <label for="local-model"><span id="local-state">检查中</span><small id="local-size"></small></label>
+            <select id="local-model" aria-label="用于离线回复的模型"></select>
+          </div>
+          <div class="local-actions">
+            <div class="local-buttons"><button class="soft" id="import-model" data-icon="plus">导入 GGUF</button><button class="soft" id="scan-models" data-icon="retry">重新扫描</button></div>
+            <button class="soft" id="local-reset">恢复默认</button>
+          </div>
+        </div>
+        <p id="model-notice" role="status" hidden></p>
+        <p>完整包内置 Qwen3 0.6B，解压即可使用。导入会将你选择的单个 GGUF 复制到本机个人目录。请选择可信来源的对话模型，导入后可在下方测试。</p>
+        <h3>本地推理</h3>
+        <div class="setting-card local-card">
+          <div><label for="local-power">运行方式<small id="local-budget"></small></label><select id="local-power"><option value="normal">标准</option><option value="lean">低配置</option></select></div>
+          <div><label for="token-limit">单次回复上限<small>限制每次最多生成的 Token 数。</small></label><select id="token-limit"><option value="64">64</option><option value="128">128</option><option value="256">256</option><option value="512">512</option></select></div>
+          <div><label for="local-temperature">温度<small>数值越低，回答越稳定。</small></label><select id="local-temperature"><option value="0">0 · 确定</option><option value="0.2">0.2 · 默认</option><option value="0.5">0.5 · 均衡</option><option value="0.7">0.7 · 多样</option><option value="1">1.0 · 发散</option></select></div>
+          <div><label for="local-review">回复前复核<small>自动时复核高档位及部分中档清单、对比和代码问题。即时模式跳过。</small></label><select id="local-review"><option value="auto">自动</option><option value="always">所有非即时档位</option><option value="off">关闭</option></select></div>
+        </div>
+        <h3>回复测试</h3>
+        <div class="setting-card local-card">
+          <div class="local-check"><span>实际运行一次模型<small>发送「请只回复四个字：运行正常」。测试不会写进聊天记录。</small></span><button class="soft" id="local-test" data-icon="playLocal">开始测试</button></div>
+          <div id="test-response" hidden><div><small id="test-state" role="status"></small><output id="test-output"></output></div></div>
+        </div>
+        <p>复核会增加本机计算时间，结果仍可能出错。聊天框里的模型名和速度只用于展示。活动摘要显示实际运行阶段和耗时，不显示草稿。ChatPPT 不使用在线账户或 API 密钥。</p>
+      </section>
+      <section data-panel="config" hidden>
+        <h3>演示套餐</h3>
+        <div class="setting-card tier-card">
+          <div id="tier-buttons" role="group" aria-label="切换演示套餐">
+            <button data-tier="Plus">Plus</button><button data-tier="Pro 100">Pro 100</button>
+            <button data-tier="Pro 200">Pro 200</button><button data-tier="Pro 500">Pro 500</button>
+          </div>
+          <div><span><span data-plan></span><small id="tier-details"></small></span><button class="soft" id="other-plans">其他套餐</button></div>
+        </div>
+        <p>切换只改变本机演示。不会购买套餐、消耗真实额度或加速本地模型。</p>
+        <div class="setting-card"><div><button class="page-link open-visibility"><span>模型显示</span><i data-icon="right"></i></button></div></div>
+        <h3>如何切换</h3>
+        <p>回到主界面，点输入框的模型名。拖动滑杆调整推理强度，点上方的模型名切换模型，点闪电切换速度。有极速时，闪电会打开三档菜单。</p>
+        <p>速度和推理强度分别设置。聊天的最高推理档叫 Pro，Codex 叫 Ultra。持续模式只在 Codex 的 6.3 Astra 上演示，需先到常规设置中开启。</p>
+      </section>
+      <section data-panel="visibility" hidden>
+        <p id="display-hint">勾选要在各自菜单中显示的模型。要隐藏正在使用的模型，请先在主界面切换。</p>
+        <div class="display-options">
+          <table id="display-table" aria-label="模型菜单显示选项" aria-describedby="display-hint">
+            <thead><tr><th scope="col">模型</th><th scope="col">ChatGPT</th><th scope="col">Codex</th></tr></thead>
+            <tbody id="display-extras"></tbody><tbody id="display-builtins"></tbody>
+          </table>
+        </div>
+        <p>横线表示该界面没有这个入口。ChatGPT 的「默认」会按推理档位自动显示模型名。</p>
+        <div class="setting-card"><div><button class="page-link" id="manage-custom"><span>管理自定义模型</span><i data-icon="right"></i></button></div></div>
+      </section>
+      <section data-panel="custom" hidden>
+        <div class="setting-card"><div><button class="page-link open-visibility"><span>模型显示</span><i data-icon="right"></i></button></div></div>
+        <p>在「模型显示」里勾选菜单入口，回到主界面再切换。名称仅供演示，实际回复仍由「本地模型」生成。</p>
+        <h3>预设</h3>
+        <div class="setting-card custom-presets">
+          <div><span>GPT-Ada<small>Voyager 受邀预览 · 此处沿用 Astra 的演示档位，不授予访问权限。</small></span><span class="custom-badge">受邀机构</span></div>
+          <div><span>GPT-100 Astra<small>虚构的娱乐模型 · 沿用 Astra 的演示档位。</small></span><span class="custom-badge">娱乐</span></div>
+        </div>
+        <h3>我的模型</h3>
+        <div class="setting-card custom-rows" id="custom-rows" hidden></div>
+        <div class="setting-card custom-editor" id="custom-editor">
+          <div><label for="custom-name">模型名称</label><input id="custom-name" type="text" autocomplete="off" maxlength="64" placeholder="输入名称，最多 32 个字符"></div>
+          <div><label for="custom-base">档位模板</label><select id="custom-base">
+            <option value="astra">Astra · 支持持续模式和 Pro 500 极速</option>
+            <option value="sol">Sol Work · 可体验极速</option>
+            <option value="luna">Luna · 轻量</option>
+          </select></div>
+          <div class="custom-save-row"><small id="custom-message" role="status">可用档位仍取决于演示套餐和常规设置。</small>
+            <span><button class="soft" id="custom-cancel" hidden>取消</button><button class="soft" id="custom-save">添加模型</button></span></div>
+        </div>
+      </section>
+      <section data-panel="about" hidden>
+        <h3>ChatPPT</h3>
+        <div class="setting-card">
+          <div><span>Windows 桌面版</span><span class="muted">0.6.5 · x64</span></div>
+          <div><span>软件更新<small>在 GitHub 项目页查看发布版本</small></span><button id="download" class="soft" data-icon="download">查看更新</button></div>
+          <div><span>推理方式</span><span class="muted">本地 CPU · llama.cpp</span></div>
+        </div>
+        <h3>数据与隐私</h3>
+        <p>ChatPPT 是独立的离线原型。个人资料、套餐和用量仅保存在本机，不会读取真实账户、访问 OpenAI 服务或处理付款。</p>
+        <p>「查看更新」会在默认浏览器打开 GitHub 项目页。ChatPPT 不会自动下载或上传文件。</p>
+        <p>左下角的 Skydive 支持悬浮打字与本地对话。隐藏后可重新打开，退出应用会清空浮窗会话。它不会读取屏幕、启用麦克风或操作电脑。</p>
+        <p>普通聊天和笔记保存在此 Windows 用户的本地应用数据中。临时聊天不保留消息。关闭 ChatPPT 后，随程序启动的推理进程也会退出。</p>
+      </section>
+      <p id="no-results" hidden>没有找到匹配的设置。</p>
+    </div>
+  </div>
+</section>

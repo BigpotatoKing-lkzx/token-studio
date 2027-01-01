@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Skydive · ChatPPT</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#343432;--fg:#e7e7e6;--soft:#b2b2af;--hover:#ffffff15;--line:#ffffff17;--bubble:#50504e;--error:#ffc199}
+:root[data-theme=light]{color-scheme:light;--bg:#fcfcfb;--fg:#20211f;--soft:#737472;--hover:#0001;--line:#0002;--bubble:#edeeeb;--error:#9c3d11}
+body{margin:0;background:transparent;color:var(--fg);font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+#panel{border-radius:30px;border:1px solid var(--line);background:var(--bg);min-height:60px;max-height:456px;padding:8px 10px;display:flex;flex-direction:column}
+#panel.expanded{border-radius:22px}
+button,textarea{font:inherit;color:inherit;background:none;border:0;padding:0}
+button{display:grid;place-items:center;width:32px;height:32px;flex:none;color:var(--soft);border-radius:50%;cursor:pointer}
+button:hover{background:var(--hover);color:var(--fg)}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible{outline:2px solid #689dea}
+button svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#input,#top{display:flex;flex:none;gap:7px;align-items:center}
+#input{min-height:42px}
+#handle{flex:none;align-self:stretch;display:grid;place-items:center;width:36px}
+#handle svg{height:26px;width:26px;fill:var(--soft)}
+#top{padding:0 2px;min-height:32px;color:var(--soft)}
+#title{display:flex;gap:9px;align-items:center;flex:1;height:32px;min-width:0;font-weight:600;padding-left:6px}
+#title small{font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-drag]{cursor:grab;user-select:none;touch-action:none}
+[data-drag]:active{cursor:grabbing}
+#prompt{width:100%;flex:1;min-width:0;max-height:112px;outline:none;padding:8px 0;line-height:1.45;overflow:auto;resize:none;scrollbar-width:thin;caret-color:var(--fg)}
+#prompt::placeholder{color:var(--soft)}
+#send{background:var(--fg);color:var(--bg)}
+#send:hover{opacity:.86}
+#send svg{width:18px;height:18px;stroke-width:1.9}
+#send[data-busy=true] svg{display:none}
+#send[data-busy=true]:after{content:"";display:block;width:12px;height:12px;background:currentColor;border-radius:3px}
+#history{flex:0 1 auto;min-height:0;max-height:306px;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:9px 8px 13px;border-bottom:1px solid var(--line);margin:1px 0 7px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.turn{flex:none;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.user{max-width:91%;align-self:flex-end;border-radius:16px;padding:7px 13px;background:var(--bubble)}
+.assistant{align-self:stretch;padding:0 4px}
+.wait{color:var(--soft);font-size:13px}
+.checked{margin-inline-start:10px;color:var(--soft);font-size:12px;white-space:nowrap}
+#notice,.error{color:var(--error);line-height:1.55;font-size:13px}
+#notice{flex:none;padding:4px 12px 8px}
+</style>
+</head>
+<body>
+<main id="panel">
+  <div id="top" hidden><div id="title" data-drag>Skydive <small>本地对话</small></div>
+    <button id="copy" title="复制上一条回复" aria-label="复制上一条回复"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="4"/><path d="M7 7a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4"/></svg></button>
+    <button id="reset" title="新对话" aria-label="新对话"><svg viewBox="0 0 24 24"><path d="M11 4H7a4 4 0 0 0-4 4v9a4 4 0 0 0 4 4h9a4 4 0 0 0 4-4v-4M10 11l8-8a2 2 0 1 1 3 3l-8 8-4 1Z"/></svg></button>
+  </div>
+  <section id="history" aria-label="Skydive 对话" role="log" hidden></section>
+  <div id="notice" role="status" hidden></div>
+  <div id="input">
+    <span id="handle" data-drag title="拖动 Skydive"><svg viewBox="0 0 36 36"><path fill-rule="evenodd" d="M14.8 0c3.7 0 5 2.6 7.3 2.6 4.7-.5 8.2.7 10.1 4.2 2 3.6.3 6.2 1.8 8.7 2.4 3.2 2.8 7.7.1 11-1.8 2.4-4.1 2.6-5.3 4.4-2.1 4.2-6.2 6-10 4.7-2.4-.8-3.1-2.3-5.9-2-5.7.5-10-3.8-9.5-9.6.2-2.3-.5-3.5-1.7-5.2C-.9 15-.7 9 4.3 6.5c1.9-.9 2.5-1.4 3.6-3.1C9.2 1.3 11.8 0 14.8 0Zm1.1 12.1c-2-.8-4.2.9-3.6 3l1.7 8.1c.7 2.9 4.3 3.1 5.3.5l1-2.6 2.7-1a2.65 2.65 0 0 0 .2-5Z"/></svg></span>
+    <textarea id="prompt" rows="1" autofocus autocomplete="off" spellcheck="false" placeholder="询问 Skydive" aria-label="询问 Skydive"></textarea>
+    <button id="send" disabled title="发送" aria-label="发送"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+    <button id="hide" aria-label="隐藏 Skydive" title="隐藏 Skydive · Esc"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const panel=byId('panel'),input=byId('prompt'),send=byId('send'),log=byId('history'),info=byId('notice'),host=window.chrome?.webview;
+const post=value=>host?host.postMessage(value):parent.postMessage(value,'*');
+let busy=false,pending=false,enter=true,lastHeight=0,lastAnswer='';
+function size(){
+  // Round once at the physical screen boundary, including 125% and 150% scales.
+  const h=Math.ceil(panel.getBoundingClientRect().height*devicePixelRatio);
+  if(h!==lastHeight){lastHeight=h;post('height:'+h);}
+}
+function update(){
+  send.dataset.busy=String(busy);
+  send.disabled=pending||(!busy&&!input.value.trim());
+  const label=busy?'停止生成':'发送';
+  send.setAttribute('aria-label',label);send.title=busy?label:label+(enter?' · Enter':' · Ctrl+Enter');
+  byId('reset').disabled=busy||pending;
+  byId('copy').disabled=busy||!lastAnswer;
+  panel.classList.toggle('expanded',!log.hidden||!info.hidden||input.offsetHeight>44);
+  size();
+}
+function resize(){
+  input.style.height='auto';
+  input.style.height=Math.min(112,input.scrollHeight)+'px';update();
+}
+function tail(){log.scrollTop=log.scrollHeight;}
+function note(text=''){info.textContent=text;info.hidden=!text;update();}
+function output(row,message,status){
+  const waiting=message.pending&&!message.content;
+  row.className='turn '+message.role+(waiting?' wait':message.error?' error':'');
+  row.textContent=message.content||message.error||(message.stopped?'已停止生成':waiting?status||'正在回复…':'');
+  if(message.checked){
+    const checked=document.createElement('span');checked.className='checked';
+    checked.textContent='本地验算';row.append(checked);
+  }
+  if(message.stopped&&message.content)row.append(document.createTextNode('\n已停止生成'));
+}
+function receive(data){
+  if(!data||typeof data!=='object')return;
+  const follow=log.scrollHeight-log.scrollTop-log.clientHeight<42;
+  if(data.appearance){
+    const a=data.appearance;
+    document.documentElement.dataset.theme=a.dark?'dark':'light';
+    document.body.style.fontFamily=a.font;
+    input.style.fontSize=log.style.fontSize=a.size+'px';
+    enter=a.submit==='enter';resize();
+  }
+  if(data.notice){pending=false;note(data.notice);input.focus();return;}
+  if(data.stream&&log.lastElementChild){
+    if(data.content!==undefined||log.lastElementChild.classList.contains('wait')){
+      output(log.lastElementChild,{role:'assistant',content:data.content,pending:true},data.status);
+      if(follow)tail();
+    }
+    return;
+  }
+  if(Array.isArray(data.messages)){
+    pending=false;busy=data.busy;
+    if(data.accepted&&input.value.trim()===data.accepted)input.value='';
+    info.hidden=true;
+    const turns=data.messages.map(m=>{const row=document.createElement('div');output(row,m,data.status);return row;});
+    byId('top').hidden=log.hidden=!turns.length;
+    log.replaceChildren(...turns);
+    lastAnswer=data.messages.at(-1)?.content||'';
+    resize();
+    if(data.accepted||data.focus||follow)tail();
+  }
+  if(data.focus)input.focus({preventScroll:true});
+}
+if(host)host.addEventListener('message',e=>receive(e.data));
+else window.addEventListener('message',e=>{if(e.source===parent)receive(e.data);});
+function submit(){
+  if(pending||busy||!input.value.trim())return;
+  pending=true;note();post('send:'+input.value.trim());
+}
+input.oninput=()=>{info.hidden=true;resize();};
+document.onkeydown=e=>{
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Escape'){e.preventDefault();post('hide');}
+  if(e.key==='Enter'&&e.target===input&&!e.shiftKey&&(enter||e.ctrlKey)){
+    e.preventDefault();submit();
+  }
+};
+byId('hide').onclick=()=>post('hide');
+send.onclick=()=>busy?post('stop'):submit();
+byId('reset').onclick=()=>{if(!busy)post('reset');};
+byId('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(lastAnswer);note('已复制');}
+  catch{note('请选中回复后按 Ctrl + C 复制。');}
+};
+for(const el of document.querySelectorAll('[data-drag]')){
+  // The window itself moves during a drag. Client coordinates would feed that
+  // movement back into the next delta, so remember the initial screen point.
+  let start=null;
+  el.onpointerdown=e=>{
+    if(start||e.button!==0||e.isPrimary===false)return;
+    e.preventDefault();el.setPointerCapture(e.pointerId);
+    start={id:e.pointerId,x:e.screenX,y:e.screenY,scale:devicePixelRatio,dx:0,dy:0};
+    post('drag:start');
+  };
+  el.onpointermove=e=>{
+    if(start?.id!==e.pointerId)return;
+    const dx=Math.round((e.screenX-start.x)*start.scale),dy=Math.round((e.screenY-start.y)*start.scale);
+    if(dx===start.dx&&dy===start.dy)return;
+    start.dx=dx;start.dy=dy;post('drag:'+dx+','+dy);
+  };
+  el.onpointerup=e=>{el.onpointermove(e);el.onpointercancel(e);};
+  el.onlostpointercapture=el.onpointercancel=e=>{
+    if(start?.id!==e.pointerId)return;
+    start=null;post('drag:end');
+  };
+}
+new ResizeObserver(size).observe(panel);
+window.addEventListener('focus',()=>input.focus({preventScroll:true}));
+post('ready');resize();
+</script>
+</body></html>

@@ -1,0 +1,166 @@
+/* Native range input controls the visual track, including keyboard and touch. */
+:root {--ultra:#b999ff;--track:#474747;--stop:#ffffff2c;--lilac:#6345b0;--sky:#728dff;--persist:#c8a9ff}
+:root[data-appearance=light]{--persist:#54347f}
+:root[data-appearance=light]{--ultra:#8753ed;--track:#e7e7e7;--stop:#0002;--lilac:#6638d6;--sky:#3f62ed}
+#speed[aria-expanded=true]{background:var(--active)}
+#speed>span{display:flex;align-items:center;gap:4px}
+#speed .fast-icon svg,#popup #fast svg{fill:currentColor;stroke-width:1.4}
+#speed .fast-icon svg{width:14px;height:14px;color:var(--ink)}
+#speed[data-effort=Ultra] .strength{color:var(--ultra)}
+#speed[data-effort="持续"] .strength{font-weight:550;color:var(--persist)}
+#popup.models{width:256px}
+#popup.models button{min-height:33px;padding-block:4px}
+#popup.power{
+  --tint:var(--accent,var(--effort-tint,#4289ff));
+  width:255px;height:97px;padding:10px 11.5px 9px;
+  overflow:visible;border-radius:16px;
+  box-shadow:0 5px 16px #0001,0 1px 3px #0001;
+}
+:root[data-appearance=dark] #popup.power{background:#20242b;border-color:#ffffff22}
+:root[data-appearance=dark] [data-mode=codex] #popup.power{background:#313130;--track:#4c4c4a}
+:root[data-appearance=light] #popup.power{--effort-tint:#076ac6;background:#fff;border-color:#0000001c;box-shadow:0 9px 18px #00000012,0 2px 5px #00000005}
+#popup.power[data-effort=Max]{--tint:#9271ff}
+#popup.power[data-effort=Ultra]{--tint:var(--ultra)}
+.effort-head{height:39px;display:flex;justify-content:space-between;align-items:flex-start}
+#popup.power button{justify-content:center;width:24px;min-height:0;height:24px;padding:0;color:var(--sub);border-radius:7px}
+#popup.power #model-list{width:auto;max-width:165px;height:39px;gap:0;flex-direction:column;padding:0 10px}
+#popup.power #fast{margin:-1px 0 0 -4px}
+#popup.power #fast svg{width:15px;height:15px}
+#popup.power #reset-power{margin:-1px -5px 0 0}
+#model-list b{font-size:14.5px;line-height:19px;font-weight:600;color:var(--tint)}
+#model-list>span{position:relative;display:flex;align-items:center;line-height:18px;font-size:12px;letter-spacing:.12px}
+#model-list i{position:absolute;left:calc(100% + 1px)}
+#model-list i svg{width:11px;height:11px}
+#popup.power #fast{color:var(--ink)}
+#popup.power[data-speed="标准"] #fast svg{fill:none;stroke-width:1.8}
+#popup.power #fast[aria-expanded=true]{background:var(--active)}
+#popup.power:is([data-speed="快速"],[data-speed="极速"]) #fast,
+#composer #speed:is([data-speed="快速"],[data-speed="极速"]) .fast-icon svg{color:var(--accent,light-dark(#101010,#74adf6))}
+#popup.power #fast[aria-haspopup=menu] svg{width:17px;height:17px}
+#popup.power #speed-menu{
+  position:absolute;z-index:3;width:min(307px,calc(100vw - 18px));max-height:calc(100dvh - 16px);overflow:auto;
+  padding:6px;border:1px solid var(--edge);border-radius:17px;background:light-dark(#fff,#303030);
+  box-shadow:0 6px 22px #0002,0 1px 4px #0001;transform-origin:0 16px;color:var(--ink);
+}
+#popup.power #speed-menu button{
+  width:100%;min-height:55px;height:auto;border-radius:11px;padding:7px 11px;color:inherit;
+  font-size:14px;line-height:20px;justify-content:space-between;text-align:left;
+}
+#popup.power #speed-menu button:hover{background:var(--hover)}
+#popup.power #speed-menu[aria-orientation=horizontal]{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:5px;
+}
+#popup.power #speed-menu[aria-orientation=horizontal] button{
+  height:34px;min-height:34px;justify-content:center;gap:4px;padding:4px;font-size:13px;outline-offset:-2px;
+}
+#popup.power #speed-menu[aria-orientation=horizontal] small,
+#popup.power #speed-menu[aria-orientation=horizontal] [aria-checked=false] i{display:none}
+#popup.power #speed-menu[aria-orientation=horizontal] [aria-checked=true]{background:var(--active)}
+#speed-menu small{line-height:19px;text-wrap:pretty}
+#speed-menu i svg{width:15px;height:15px}
+#speed-menu [aria-checked=false] i{visibility:hidden}
+#speed-menu [aria-checked=true] i{color:var(--accent,var(--ink))}
+.effort-controls{position:relative;margin:8px -1px 0}
+#scale{position:relative;height:28px;isolation:isolate}
+#popup.power #infinity{position:absolute;top:0;right:0;border-radius:50%;width:28px;height:28px;background:var(--track);color:var(--ink);box-shadow:inset 0 0 0 1px #8881}
+#popup.power #infinity svg{width:16px;height:16px;stroke-width:2}
+#popup.power #infinity:hover{background:var(--active)}
+#popup.power.has-infinity #scale{margin-right:40px}
+/* One continuous painted track. The range remains above the decoration and
+   keeps the same hit coordinates in both states, including during a drag. */
+#popup.power.persistent{--tint:var(--persist)}
+#scale :is(.runway,.thumb){pointer-events:none}
+#scale #effort{z-index:2}
+#popup.power.persistent :is(.thumb,#stops,#stars){display:none}
+#popup.power.persistent .runway{right:-27px;left:1.667px}
+#popup.power.persistent #scale:focus-within{outline:2px solid var(--persist);outline-offset:2px;border-radius:24px}
+#popup.power #infinity{touch-action:none;user-select:none;z-index:3}
+#popup.power.persistent #infinity{right:.667px;background:#dfdfdf;color:#6629cf;box-shadow:none;cursor:grab}
+#popup.power.persistent #infinity:before{content:"";position:absolute;inset:0 100% 0 -12px}
+#popup.power.persistent #infinity svg{width:16px;height:16px;stroke-width:1.2}
+#popup.power #infinity:active{cursor:grabbing}
+#popup.power #infinity:focus-visible{outline-color:var(--tint)}
+#composer #speed[data-effort]:not([data-effort=""]){font-size:14px;padding:0 11px;gap:9px}
+#composer #speed .fast-icon svg{width:15px;height:15px;color:var(--ink)}
+#popup.persistent .runway .fill{
+  clip-path:none;
+  background:radial-gradient(ellipse 43% 140% at 5% 116%,#41246e 18%,transparent 93%),
+    radial-gradient(ellipse 33% 230% at 67% 65%,#7958ac,transparent 86%),
+    linear-gradient(100deg,#563684 4%,#644394 23%,#7f52bc 50%,#533283 88%);
+}
+:root[data-appearance=dark] #popup.power.persistent{
+  --persist:#cca0ff;--sub:#acacab;--tint:#cca0ff;
+  background:radial-gradient(ellipse 40% 90% at 4% 14%,#4a4a48,transparent 75%),linear-gradient(#474744 12%,#494947 55%);
+  color:#c8c8c8
+}
+:root[data-appearance=dark] #popup.power.persistent #model-list{color:#c8c8c8}
+body[data-font=default] #popup.power.persistent #model-list{
+  font-family:"BIZ UDGothic","Noto Sans SC","Microsoft YaHei UI",sans-serif
+}
+#popup.power.persistent #model-list{position:relative;top:-1.667px}
+#popup.power.persistent #level{font-size:14px;font-weight:400;line-height:19px}
+#popup.power.persistent #model-list>span{font-size:12px;letter-spacing:0;right:6px;font-weight:400}
+#popup.power.persistent #model-list i{left:calc(100% + .33px)}
+#popup.power.persistent #fast{color:var(--persist);position:relative;left:-2.5px;top:-2px}
+#popup.power.persistent #reset-power{position:relative;right:1px;top:-2px}
+#popup.power.persistent #fast svg{width:15px;height:15px}
+#popup.power.persistent #reset-power svg{width:16px;height:16px;stroke-width:1.55}
+#popup.power:not(.persistent) #stars i:nth-child(n+16){display:none}
+#scale input:disabled{cursor:default}
+#scale input{position:absolute;inset:0;display:block;appearance:none;background:transparent;width:100%;height:28px;margin:0;padding:0;opacity:0;cursor:grab;touch-action:none}
+#scale input::-webkit-slider-thumb{appearance:none;width:28px;height:28px;border-radius:50%}
+#scale input::-moz-range-thumb{width:28px;height:28px;border:none}
+#scale input:active{cursor:grabbing}
+.runway{position:absolute;inset:2px 1px;overflow:hidden;border-radius:20px;background:var(--track)}
+.runway .fill{position:absolute;inset:0;background:var(--tint);clip-path:inset(0 calc(100% - var(--position)) 0 0)}
+#stops{position:absolute;inset:0 11px;display:flex;align-items:center;justify-content:space-between}
+#stops i{width:4px;height:4px;border-radius:50%;background:var(--stop)}
+#stops i.passed{background:#ffffff3b}
+.thumb{position:absolute;left:var(--position);top:0;width:28px;height:28px;border-radius:50%;background:white;margin-left:-14px;box-shadow:0 0 0 1px #0000000c,0 2px 6px #0002}
+#scale[data-keyboard=true] .thumb{outline:2px solid var(--tint);outline-offset:2px}
+#stars{display:none;position:absolute;inset:0}
+#stars i{position:absolute;border-radius:100%;width:var(--size);height:var(--size);background:#fff;opacity:.65;box-shadow:0 0 4px #ffffff70}
+#stars i:nth-child(3n){opacity:.35}
+.power[data-effort=Ultra] #stops{display:none}
+.power[data-effort=Ultra] #stars{display:block}
+.power[data-effort=Ultra] .runway .fill{
+  clip-path:none;
+  background:radial-gradient(ellipse 26% 180% at 38% 110%,#d5baff,transparent),
+    linear-gradient(110deg,var(--sky),#a99afc 31%,var(--lilac) 62%,#7665db);
+}
+
+/* Only animate the visible picker. The static track remains legible with motion off. */
+[data-motion=on] button:not(#window-controls button,#backdrop){
+  transition:background-color .12s,color .12s,scale .15s cubic-bezier(.2,.82,.35,1.35);
+}
+[data-motion=on] button:enabled:active:not(#window-controls button,#backdrop){
+  scale:.968;transition-duration:55ms;
+}
+[data-motion=on] button.icon:enabled:active{scale:.89}
+[data-motion=on] #speed:active,[data-motion=on] #model:active{scale:.955}
+[data-motion=on] #model svg,[data-motion=on] #speed>i svg{transition:transform .16s ease-out}
+[data-motion=on] #speed[aria-expanded=true]>i svg{animation:dip .2s ease-out}
+[data-motion=on] #model[aria-expanded=true] svg{animation:dip .2s ease-out}
+[data-motion=on] dialog[open]{animation:surface .16s ease-out}
+[data-motion=on] #toast:not([hidden]){animation:appear .15s ease-out}
+[data-motion=on] .thumb{transition:left .18s cubic-bezier(.22,.9,.35,1.03),transform .13s}
+[data-motion=on] .fill{transition:clip-path .18s cubic-bezier(.22,.9,.35,1.03),background-color .15s}
+[data-motion=on] .sliding .thumb{transition-duration:75ms;transform:scale(1.09)}
+[data-motion=on] .sliding .fill{transition-duration:75ms}
+[data-motion=on] .power[data-effort=Ultra] .runway .fill{
+  animation:nebula 3.8s ease-in-out infinite alternate;
+}
+[data-motion=on] #stars i{animation:drift 3.6s ease-in-out var(--lag) infinite alternate}
+[data-motion=on] #stars i:nth-child(even){animation-duration:2.65s}
+[data-motion=on] #stars i:nth-child(3n){animation-duration:4.8s}
+[data-motion=on] .persistent .runway .fill{animation:track-glow 4.6s ease-in-out infinite alternate}
+@keyframes track-glow{from{background-position:0% 50%;background-size:100% 100%}to{background-position:68% 50%;background-size:109% 100%}}
+@keyframes nebula{from{transform:scaleX(1.14) translateX(-5%)}to{transform:scaleX(1.14) translateX(5%)}}
+@keyframes drift{
+  0%{transform:translate(-7px,1px) scale(.85);opacity:.32}
+  48%{transform:translate(0,-1.5px) scale(1.06);opacity:.85}
+  100%{transform:translate(9px,1px) scale(.7);opacity:.46}
+}
+@keyframes surface{from{opacity:0;transform:translateY(3px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes dip{50%{transform:translateY(2px)}}

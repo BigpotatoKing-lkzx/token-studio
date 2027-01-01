@@ -1,0 +1,279 @@
+/* Shared chat surface, measured in CSS pixels. Keep user sizing and Windows DPI intact. */
+
+
+body[data-mode]{--sidewidth:255.3333px;--title:34px}
+:root[data-appearance=dark] [data-mode]{
+  --ink:#dfdfdf;--rail-ink:#d4d4d4;--sub:#adadab;--composer:#50504d;--hint:#82827f;
+  --action:#dfdfdf;--on:#50504d;--edge:#484846;--line:#595957;--active:#ffffff16
+}
+body[data-font=default][data-mode] :is(#navigation,#history,#prompt,#composer #speed,.profile,#welcome,#titlebar,#permission,#project-ribbon,#popup.approval,#popup.account){
+  font-family:"BIZ UDGothic","Noto Sans SC","Microsoft YaHei UI","Segoe UI",sans-serif
+}
+[data-mode=chat] #main header{height:48px;right:10.667px}
+[data-mode=codex] #main.empty header{height:48px;right:21.3333px}
+:root[data-appearance=dark] [data-mode=chat] #main::before,:root[data-appearance=dark] #main.empty::before{border-top-color:#4b4c49;border-left-color:#4a4a4a}
+[data-mode=chat] .right,#main.empty .right{gap:14px;color:var(--ink)}
+[data-mode=chat] .right svg,#main.empty .right svg{width:16px;height:16px;stroke-width:1.65}
+[data-mode=chat] #private{order:2}
+[data-mode] .side-top{height:48px;padding-right:15.333px;gap:2px}
+[data-mode] .side-top .icon{width:32px;height:32px}
+[data-mode] .side-top .icon svg{width:16px;height:16px;stroke-width:1.6}
+[data-mode] .side-top #model svg{width:12px}
+[data-mode] .side-top #model{gap:6px}
+[data-mode=codex] .side-top #model{gap:8px}
+[data-mode=codex] .side-top #model strong{margin-left:-.667px;line-height:23px;padding-bottom:1px}
+[data-mode=codex] .side-top #model svg{width:13px}
+[data-mode] .side-top #search svg{color:inherit}
+body[data-mode] .side-scroll{
+  padding:0 11.333px 14px 6px;scrollbar-gutter:stable;scrollbar-width:auto;scrollbar-color:auto
+}
+[data-mode] .side-scroll::-webkit-scrollbar{display:block;width:6px}
+[data-mode] .side-scroll::-webkit-scrollbar-thumb{border-radius:10px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+[data-mode] .side-scroll::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 22%,transparent)}
+body[data-mode] #navigation{gap:1px;padding-top:6.667px}
+body[data-mode] #navigation #dot{top:31px;font-weight:500}
+body[data-mode] #navigation button{height:30px;gap:8px;border-radius:9px;font-weight:500}
+body[data-mode] #navigation #new{font-weight:550}
+body[data-mode] #navigation svg{width:16px;height:16px;stroke-width:1.7}
+body[data-mode] #navigation #new.current{color:var(--ink);background:color-mix(in srgb,var(--ink) 10.6%,var(--side))}
+body[data-mode] #navigation #new.current:hover{background:color-mix(in srgb,var(--ink) 15%,var(--side))}
+body[data-mode=chat] #history{padding-top:1px}
+[data-mode=chat] #history :is(.item,.folder,.group),#history .example-row{height:31px}
+[data-mode=chat] #history .group,#history .demo-group{height:36px;font-weight:500;font-size:14px;margin-top:13px;padding-left:8px}
+[data-mode=chat] #history .item button:first-child,#history .example-row button:first-child{
+  padding-left:8px;font-size:14px;font-weight:500;letter-spacing:0
+}
+[data-mode=chat] #history .item.child button:first-child{padding-left:32px}
+#history .example-row{align-items:center;flex:none}
+#history .example-row button:first-child{overflow:hidden;text-overflow:clip;mask-image:linear-gradient(to right,#000 calc(100% - 21px),transparent)}
+#history .example-row .sample-dot{width:8px;height:8px;background:#e48c69;border-radius:50%;margin-right:14px;flex:none}
+#history .expand-sample{height:31px;padding:0 8px;color:var(--sub);font-size:14px;justify-content:flex-start;width:100%;font-weight:500}
+#history .demo-group button:disabled{opacity:1}
+[data-mode=codex] #history :is(.demo-group,.example-row){margin-inline:8px}
+[data-mode=codex] #history .example-row button:first-child{padding-left:20px}
+#history .item:not(.child,.example-row)>button:first-child{padding-left:8px}
+#history .item:has(.pin-chat,.restore-chat):hover:not(.current){background:transparent}
+#history .item:is(:hover,:focus-within)>button:first-child{
+  text-overflow:clip;mask-image:linear-gradient(to right,#000 calc(100% - 25px),transparent calc(100% - 9px))
+}
+#history .item .icon{flex:none;width:26px;height:26px;margin:0;color:var(--sub)}
+#history .item .icon svg{width:13px;height:13px;stroke-width:1.65}
+#history .item .pin-chat svg{width:14px;height:14px}
+#history .item .icon:hover{color:var(--ink)}
+#history .item .archive-chat{margin-right:5px}
+#history .item .restore-chat{display:flex}
+#history .item .more-chat{display:none}
+#history .item:has(button:focus-visible) .more-chat{display:flex}
+#history .item:is(:hover,:focus-within) .sample-dot{display:none}
+@media (hover:none){#history .item .more-chat{display:flex}}
+.archive-back{color:var(--sub);padding:6px 8px;margin:10px 0 5px;width:100%;justify-content:flex-start}
+.archive-empty{color:var(--sub);padding:14px 8px;font-size:13px}
+#toast .undo-archive{display:inline-flex;margin-left:13px;padding:1px 5px;text-decoration:underline}
+[data-mode=chat] #intro{top:calc(50% - 79.333px - var(--intro-rise,0px))}
+[data-mode=chat] .empty #ask{top:calc(50% - .333px)}
+[data-mode=chat] #welcome{letter-spacing:0;font-weight:400}
+[data-mode=chat] #composer{
+  padding:7.333px;gap:4px;min-height:44px;border-radius:22px;box-shadow:none;
+  border-color:var(--line)
+}
+[data-mode=chat] #composer:not(.long) #prompt{min-height:28px;padding:3px 5px 3px 1px;line-height:max(22px,1.45em)}
+[data-mode] #composer #prompt::placeholder{opacity:1;font-weight:500}
+[data-mode=chat] #composer #send{margin-left:4px}
+[data-mode] #composer :is(#add,#mic) svg{height:16px;width:16px}
+[data-mode] #composer #mic svg{stroke-width:2}
+[data-mode] #composer #send[data-state=waveform] svg{width:16px;height:16px;stroke-width:2}
+:root[data-appearance=dark] [data-mode] #composer #send[data-state=waveform] svg{color:#484846}
+[data-mode=chat] #composer #speed[data-effort]:not([data-effort=""]){
+  color:var(--ink);padding-inline:13px;max-width:min(42%,220px);
+  line-height:20px;font-weight:500;font-size:13px
+}
+[data-mode] #composer #speed b{font-weight:inherit}
+[data-mode] #composer #speed>span{gap:6.5px;overflow:hidden;min-width:0;white-space:nowrap;text-overflow:ellipsis}
+[data-mode] #composer #speed>span b{overflow:hidden;text-overflow:ellipsis}
+[data-mode] #composer #speed .fast-icon{display:flex}
+[data-mode=codex] #composer :is(#add,#mic){color:var(--ink)}
+[data-mode=codex] #composer #permission{padding-top:2px}
+[data-mode=codex] #composer #permission[aria-expanded=true]{color:color-mix(in srgb,var(--sub),var(--ink) 24%)}
+[data-mode=codex] #composer #speed[data-effort]:not([data-effort=""]){
+  color:var(--ink);padding-inline:8.667px;line-height:20px;font-weight:600;font-size:13px
+}
+[data-mode=codex] #speed>i{display:none}
+[data-mode=codex] #composer #speed:hover{background:var(--active)}
+[data-mode=codex] #composer #speed>span{padding-top:2px;gap:6px}
+[data-mode=codex] #composer #speed .fast-icon{margin-right:-3px;padding-bottom:1px}
+[data-mode=codex] #composer #speed .fast-icon svg{color:var(--ink)}
+[data-mode=codex] #speed .strength{flex:none}
+[data-mode=codex] #speed:not([data-effort="持续"],[data-effort=Ultra],[data-effort=Pro]) .strength{color:var(--sub)}
+:root[data-appearance=dark] [data-mode=codex] #speed[data-effort="持续"] .strength{color:#cea4ff;font-weight:inherit}
+@container(max-width:440px){
+  [data-mode=codex] #composer #speed b{display:none}
+  [data-mode=codex] #composer #speed[data-effort]:not([data-effort=""]){padding-inline:4px;margin-right:0;max-width:100%}
+}
+@container(max-width:345px){
+  [data-mode=codex] #composer{grid-template-columns:28px max-content minmax(0,1fr) 28px 32px}
+  [data-mode=codex] #composer #permission{padding-inline:5px}
+  [data-mode=codex] #composer #speed>span{gap:3px}
+}
+/* The approval choices are local to the Codex composer. */
+#popup.approval{
+  width:258px;min-width:0;padding:5.667px;border-radius:16px;font-size:13px;font-weight:550;line-height:18px;
+  background:color-mix(in srgb,var(--sheet) 94%,transparent);backdrop-filter:blur(12px);box-shadow:0 6px 20px #0000000b
+}
+:root[data-appearance=dark] #popup.approval{background:rgba(72,72,70,.94);border-color:#ffffff0e}
+#popup.approval .approval-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 7px;min-height:24px;color:var(--sub)}
+#popup.approval .approval-head button{width:auto;min-height:24px;flex:none;padding:1px 1px 0 0;text-decoration:underline;text-underline-offset:2px;color:inherit;border-radius:4px}
+#popup.approval .approval-row{min-height:42.667px;padding:4.667px 7.667px 1.333px 7px;gap:4px}
+#popup.approval .popup-info{line-height:18px;white-space:normal;overflow-wrap:anywhere}
+#popup.approval small{font-size:12px;line-height:16px}
+#popup.approval .marked{width:16px;flex:none;opacity:.94}
+#popup.approval .marked svg{width:16px;height:16px;stroke-width:2}
+#sample-info{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 8px;padding:6px 4px 0;color:var(--sub);font-size:12px}
+#sample-info button{color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
+@media(min-width:801px){
+  body[data-mode=chat]:not(.compact) #main.empty #ask{left:calc(50% + 2px)}
+  body[data-mode=chat]:not(.compact) #main.empty #intro{left:19px}
+}
+@media(max-width:800px){
+  body[data-mode] #sidebar{width:min(var(--sidewidth),88vw)}
+}
+@media(max-height:490px){
+  [data-mode=chat] .empty #ask{top:58%}
+}
+@container(max-width:515px){
+  [data-mode=chat] #composer #speed b{display:none}
+  [data-mode=chat] #composer #speed[data-effort]:not([data-effort=""]){padding-inline:6px}
+}
+@container(max-width:335px){
+  [data-mode=chat] #composer{column-gap:2px}
+  [data-mode=chat] #composer #speed[data-effort]:not([data-effort=""]){max-width:27%;padding-inline:4px}
+}
+/* The model selector reflects a real GGUF, independently of the display picker. */
+#to-local #local-summary{max-width:60%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#settings .local-card>div{min-height:58px;padding-block:12px}
+#settings .local-card label,#test-response>div{min-width:0}
+#settings .local-card .local-buttons{display:flex;gap:8px;flex-wrap:wrap}
+#settings .local-card .local-actions{flex-wrap:wrap;gap:8px}
+#settings .local-card button{gap:6px}
+#settings .local-card button svg{width:15px;height:15px}
+#settings #local-state{display:inline-flex;align-items:center;gap:7px;font-weight:550}
+#settings #local-state::before{content:"";border-radius:50%;width:8px;height:8px;background:#d79c52}
+#settings #local-state.available::before{background:light-dark(#188158,#59c795)}
+#settings #local-model{max-width:57%;text-overflow:ellipsis}
+#settings #model-notice,#settings #test-state,#settings #test-output{overflow-wrap:anywhere}
+#settings #model-notice.error{color:light-dark(#a23614,#ffb297)}
+#settings #test-output{display:block;white-space:pre-wrap;line-height:1.6;margin-top:4px;user-select:text}
+#settings #local-test:not(:disabled){background:var(--action);color:var(--on);border-color:transparent}
+#settings #local-test:hover:not(:disabled){opacity:.88}
+@container(max-width:490px){
+  #settings .local-card .model-row,#settings .local-card .local-check{flex-direction:column;align-items:stretch;gap:10px}
+  #settings #local-model{max-width:100%;width:100%}
+}
+/* Match the compact font's higher baseline without changing toolbar hit areas. */
+body[data-font=default][data-mode=chat] .window-buttons button[id$="-menu"]{padding-block:0}
+[data-mode=chat] .window-buttons :is(#collapse,#prev,#next) svg{margin-top:-1px}
+[data-mode=chat] #window-controls button svg{margin-left:4px;stroke-width:1.9}
+[data-mode=chat] #private svg{height:15px;stroke-width:1.9}
+[data-mode] #composer #speed>span{padding-top:1px}
+:root[data-appearance=dark] body[data-mode] #navigation #new.current:not(:hover){background:#494948}
+
+
+/* The main picker and the legacy flyout scroll independently on small windows. */
+#popup.models:has(>.model-menu){
+  padding:4px;width:280px;overflow:visible;border-radius:16px;max-height:none;border:0;outline:1px solid var(--line);
+}
+body[data-mode=codex] #popup.models:has(>.model-menu){width:254px}
+#popup .model-options{
+  max-height:min(276px,calc(100dvh - 60px));overflow:auto;
+  scrollbar-width:thin;overscroll-behavior:contain
+}
+#popup.models :is(.model-menu,.model-submenu) button{
+  font-size:14px;font-weight:400;padding:6px 10px;height:36px;min-height:36px;gap:7px;
+  border-radius:12px;white-space:nowrap
+}
+#popup.models .model-back{justify-content:center;position:relative}
+#popup.models .model-back i{position:absolute;left:10px}
+#popup.models .legacy-trigger>span{flex:1}
+#popup.models .legacy-trigger[aria-expanded=true]{background:var(--hover)}
+#popup.models .model-submenu{
+  position:absolute;z-index:2;width:233px;padding:10px;outline:1px solid var(--line);
+  color:var(--ink);border-radius:16px;background:var(--sheet);
+  box-shadow:0 6px 24px #0002,0 2px 6px #0001;
+}
+#popup.models .model-submenu:not(.stacked) .model-back{display:none}
+#popup.models .model-submenu:not(.stacked) .model-options{max-height:calc(100dvh - 36px)}
+#popup.models .model-submenu.stacked{width:100%;inset:0;padding:4px}
+#popup.models .model-submenu.stacked .model-options{max-height:calc(100% - 36px)}
+#popup.models :is(.model-menu,.model-submenu) button:focus-visible{outline:2px solid var(--sub);outline-offset:-2px}
+#popup.mode{width:240px;padding:10px;border:0;outline:1px solid var(--line);border-radius:16px}
+#popup.mode button{height:54px;padding:6px 10px;border-radius:12px;font-size:14px;font-weight:400}
+body[data-mode=chat] #popup.power{width:280px;height:84px;padding:5px 12px 9px}
+body[data-mode=chat] .effort-head{align-items:center;height:32px}
+body[data-mode=chat] #popup.power #model-list{flex-direction:row-reverse;max-width:200px;gap:5px;height:32px}
+body[data-mode=chat] #model-list>span{font-size:14px;letter-spacing:0}
+body[data-mode=chat] #model-list i{position:static;order:-1}
+body[data-mode=chat] #model-list i svg{display:none}
+body[data-mode=chat] #model-list:before{content:"";width:6px;height:6px;border:solid currentColor;border-width:1.2px 1.2px 0 0;transform:rotate(45deg)}
+body[data-mode=chat] .effort-controls{margin-top:9px}
+body[data-mode=chat] #scale{width:min(256px,100%);margin-inline:auto}
+body[data-mode=chat] #popup.power #model-list b{font-size:14px}
+#popup.power[data-effort=Pro]{--tint:var(--ultra)}
+#speed[data-effort=Pro] .strength{color:var(--ultra)}
+#settings #tier-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tier-buttons button{border-radius:10px;background:var(--field);height:36px;font-size:13px}
+#tier-buttons button:hover{background:var(--active)}
+#tier-buttons button[aria-pressed=true]{background:var(--action);color:var(--on);font-weight:600}
+#display-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14px;line-height:1.35}
+.display-options{border-radius:15px;background:var(--card);border:1px solid var(--edge)}
+#display-table th{font-weight:400;overflow-wrap:anywhere}
+#display-table th:first-child{text-align:left;padding:10px 0 10px 18px}
+#display-table thead th{
+  font-weight:600;height:46px;position:sticky;z-index:1;top:0;background:var(--card);border-bottom:1px solid var(--edge)
+}
+#display-table thead th:first-child{border-radius:15px 0 0 0}
+#display-table thead th:last-child{border-radius:0 15px 0 0}
+#display-table thead th:not(:first-child){width:clamp(84px,21%,125px)}
+#display-table .display-heading th{color:var(--sub);font-size:12px;font-weight:550;padding-block:13px 6px}
+#display-table tbody tr:not(.display-heading)+tr>*,
+#display-table tbody+tbody .display-heading th{border-top:1px solid var(--edge)}
+#display-table td{text-align:center;padding:0}
+#display-table label{display:flex;min-height:43px;justify-content:center;align-items:center;gap:4px;cursor:pointer}
+#display-table input{width:16px;height:16px;accent-color:var(--accent,#1380ef);cursor:inherit;padding:0;margin:0}
+#display-table input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#display-table label:has(:disabled){cursor:default}
+#display-table label:has(:disabled) input{display:none}
+#display-table label small{margin:0;font-size:12px;padding:3px 8px;border-radius:12px;background:var(--active);color:var(--ink)}
+#display-table label:has(:enabled):hover{background:var(--hover);border-radius:9px}
+#display-table .display-unavailable{color:var(--sub);opacity:.65}
+#settings .open-tiers [data-plan],#settings [data-plan]{max-width:52%;overflow:hidden;text-overflow:ellipsis}
+@container(max-width:450px){
+  #settings #tier-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #display-table{font-size:13px}
+  #display-table thead th:not(:first-child){width:69px;font-size:12px}
+  #display-table th:first-child{padding-inline-start:12px}
+}
+/* Display aliases: management stays in Settings, long names ellipsise in existing controls. */
+#settings .custom-rows{margin-bottom:16px}
+#settings .custom-description{min-width:0;overflow-wrap:anywhere}
+#settings .custom-editor :is(select,input){width:min(60%,300px);max-width:100%;min-width:0;text-overflow:ellipsis}
+#settings .custom-badge{flex:none;font-size:12px;padding:4px 10px;border-radius:18px;background:var(--active)}
+#settings :is(.custom-actions,.custom-save-row>span){display:flex;gap:6px;flex:none}
+#settings .custom-remove,#settings #custom-message.error{color:light-dark(#ae3826,#ffab9d)}
+#settings #custom-save{background:var(--action);color:var(--on);border-color:transparent}
+#settings #custom-save:hover{opacity:.87}
+#settings #custom-message{margin:0}
+#popup.power[data-custom=true] #model-list>span{max-width:100%;min-width:0}
+#popup.power[data-custom=true] #model-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#popup.power[data-custom=true] #level{white-space:nowrap;flex:none}
+body[data-mode=chat] #popup.power[data-custom=true] #model-list:before{flex:none}
+#composer #speed[data-custom=true]>span{min-width:0;overflow:hidden}
+#composer #speed[data-custom=true]>span b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:170px}
+#composer #speed[data-custom=true] .strength{flex:none}
+@container(max-width:490px){
+  #settings :is(.custom-editor,.custom-rows)>div{flex-direction:column;align-items:stretch;gap:7px}
+  #settings .custom-editor :is(select,input){width:100%}
+  #settings :is(.custom-actions,.custom-save-row>span){align-self:flex-end}
+}
+@media(max-width:660px){
+  #composer #speed[data-custom=true]>span b{display:block;max-width:98px}
+  #composer #speed[data-custom=true] .strength{display:none}
+}

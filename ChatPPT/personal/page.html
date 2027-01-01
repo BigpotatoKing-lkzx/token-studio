@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>个人资料</title>
+<style id="page-style">/*STYLES*/</style>
+</head>
+<body>
+<div class="studio">
+  <header class="top"><div class="top-inner">
+    <span class="local">本地模拟</span>
+    <div class="top-actions">
+      <button class="action export-action" id="export" type="button" aria-label="保存图片"><i data-icon="download"></i>保存图片</button>
+      <button class="action edit-action" id="edit" type="button" aria-haspopup="dialog"><i data-icon="sliders"></i>编辑个人资料</button>
+    </div>
+  </div></header>
+  <main id="scene" class="scene profile-scene">
+    <section id="codex" class="profile" aria-label="Codex 个人主页">
+      <div class="profile-head">
+        <button type="button" id="edit-profile" class="avatar-ring" aria-label="编辑头像、昵称和用户名" aria-haspopup="dialog">
+          <img id="portrait" src="/*AVATAR*/" width="124" height="124" alt="">
+          <span class="portrait-edit" aria-hidden="true"><i data-icon="pen"></i></span>
+        </button>
+        <h1 id="name"></h1><p id="handle" class="handle"></p>
+      </div>
+      <dl id="profile-stats" class="profile-stats" aria-label="个人用量统计"></dl>
+      <section class="profile-section"><div class="section-head"><h2>精选作品</h2></div>
+        <div id="showcase" class="showcase">
+          <svg class="showcase-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 102" aria-hidden="true" focusable="false">
+            <g class="site-sheet" transform="translate(-1.5 17.5) rotate(-10)">
+              <rect class="site-face" x=".75" y=".75" width="90" height="86.5" rx="16"/>
+              <rect class="site-bar" x="32" y="12" width="45" height="9" rx="4.5"/>
+            </g>
+            <g class="site-sheet" transform="translate(259.5 17.5) scale(-1 1) rotate(-10)">
+              <rect class="site-face" x=".75" y=".75" width="90" height="86.5" rx="16"/>
+              <rect class="site-bar" x="32" y="12" width="45" height="9" rx="4.5"/>
+            </g>
+            <rect class="site-face site-preview" x="50" y="1.75" width="158" height="99.25" rx="19"/>
+            <rect class="site-bar" x="95.25" y="13" width="67.5" height="9" rx="4.5"/>
+            <g id="site-globe" stroke="#49d4ff" stroke-width="3">
+              <circle cx="129" cy="50.5" r="13.5" fill="#bedfe9"/>
+              <ellipse cx="129" cy="50.5" rx="5.65" ry="13.5" fill="none"/>
+              <path d="M115.5 50.5h27" fill="none"/>
+            </g>
+            <g id="site-monogram" display="none">
+              <rect x="113" y="34.5" width="32" height="32" rx="6" fill="var(--accent-panel)"/>
+              <text id="site-initial" x="129" y="51" text-anchor="middle" dominant-baseline="central" fill="var(--accent-text)" font-size="21"></text>
+            </g>
+            <text class="site-address" x="129" y="83.25" text-anchor="middle" textLength="42" lengthAdjust="spacingAndGlyphs">www</text>
+          </svg>
+          <p id="work-title"></p>
+          <button type="button" class="quiet-btn" id="edit-work" aria-haspopup="dialog"></button>
+        </div>
+      </section>
+      <section class="profile-section activity"><div class="section-head"><h2 id="activity-title">Token 活动</h2><div class="segments" role="group" aria-label="热力图统计方式"><button type="button" data-mode="daily">每天</button><button type="button" data-mode="weekly">每周</button><button type="button" data-mode="cumulative">累计总量</button></div></div>
+        <div class="activity-box"><div id="heat" class="heat" aria-label="年度活动热力图"></div><div id="months" class="month-labels" aria-hidden="true"></div>
+        </div>
+      </section>
+      <section id="plugins-area" class="profile-section plugins"><div class="section-head"><h2>热门插件</h2></div><div id="plugin-list" class="plugin-list"></div></section>
+      <section id="profile-insights" class="profile-section insights" aria-labelledby="insights-title">
+        <div class="section-head"><h2 id="insights-title">洞察</h2></div>
+        <dl class="insight-list">
+          <div id="chat-row" hidden><dt>聊天总数</dt><dd id="chat-count"></dd></div>
+          <div><dt>快速模式</dt><dd>占运行次数的 <span id="fast-share"></span></dd></div>
+          <div><dt>最常用的推理强度</dt><dd id="reasoning-summary"></dd></div>
+          <div><dt>已探索技能数</dt><dd id="explored-skills"></dd></div>
+          <div><dt>使用的技能总数</dt><dd id="skill-uses"></dd></div>
+        </dl>
+      </section>
+    </section>
+  </main>
+</div>
+<div id="profile-tip" class="profile-tip" role="tooltip" hidden><span id="tip-label"></span><strong id="tip-value"></strong></div>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="settings-form" novalidate>
+    <div class="dialog-title"><div><h2 id="settings-title">设置</h2><p id="edit-scope"></p></div><button type="button" id="close-settings" class="icon-btn" aria-label="关闭设置"><i data-icon="close"></i></button></div>
+    <div class="dialog-fields">
+      <div class="fields appearance-fields">
+        <label class="field" hidden><span>显示模式</span><select id="appearance" name="appearance"><option value="dark">深色</option><option value="light">浅色</option></select></label>
+        <label class="field" id="accent-field"><span>Codex 主页配色</span><select id="profile-theme" name="theme"><option value="blue">经典蓝</option><option value="orange">琥珀橙</option><option value="green">松石绿</option><option value="purple">紫罗兰</option><option value="rose">玫瑰红</option></select></label>
+        <label class="field" id="profile-surface-field"><span>Codex 深色背景</span><select name="profileSurface"><option value="native">原版深灰</option><option value="warm">截图暖灰</option></select></label>
+      </div>
+      <div id="codex-fields" class="fields">
+        <fieldset id="avatar-settings" class="avatar-settings">
+          <legend>个人头像</legend>
+          <div class="avatar-controls"><img id="avatar-preview" width="52" height="52" alt="头像预览">
+            <button type="button" id="avatar-choose" class="quiet-btn">选择图片</button>
+            <button type="button" id="avatar-reset" class="text-button">恢复默认</button>
+          </div>
+          <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" hidden>
+          <span id="avatar-error" class="error" role="alert" hidden></span>
+        </fieldset>
+        <label class="field"><span>累计 Token 数</span><input name="codex" maxlength="55" autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>单日 Token 用量峰值</span><input name="peak" maxlength="55" autocomplete="off" spellcheck="false" aria-describedby="activity-hint"></label>
+        <label class="field"><span>活动开始日期</span><input name="start" type="date" required></label>
+        <label class="field"><span>活动截止日期</span><input name="end" type="date" required></label>
+        <label class="field full" id="activity-year-field" hidden><span>热力图显示范围</span><select name="year"></select></label>
+        <div class="distribution-field"><div><p id="activity-hint">支持万、亿和完整整数。每日用量在所选日期内随机分配。</p><p id="distribution-status" role="status"></p></div><button type="button" class="quiet-btn" id="regenerate">重新生成</button></div>
+        <label class="field"><span>昵称</span><input name="name" maxlength="24"></label><label class="field"><span>用户名</span><input name="handle" maxlength="45"></label>
+        <label class="field"><span>头像形状</span><select name="avatarShape"><option value="circle">圆形</option><option value="square">圆角方形</option><option value="flower">花形</option></select></label>
+        <label class="field"><span>聊天总数</span><input name="chats" inputmode="numeric" maxlength="16" placeholder="留空只显示 Token"></label>
+        <label class="field"><span>最长任务（分钟）</span><input name="minutes" inputmode="numeric" type="text" maxlength="7" placeholder="留空隐藏该项"></label>
+        <label class="field site-field"><span>站点名称</span><input name="featured" maxlength="60" placeholder="输入站点名称"></label>
+        <fieldset id="plugin-picker" class="plugin-picker"><legend>展示的热门插件</legend><div id="plugin-options"></div></fieldset>
+        <fieldset id="insight-settings" class="insight-settings">
+          <legend>洞察</legend>
+          <div class="fields">
+            <label class="field"><span>快速模式占比（%）</span><input name="fastPercent" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+            <label class="field"><span>最常用的推理强度</span><select name="reasoning"><option>低</option><option>中</option><option>高</option><option>极高</option></select></label>
+            <label class="field"><span>该推理强度占比（%）</span><input name="reasoningPercent" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+            <label class="field"><span>已探索技能数</span><input name="exploredSkills" type="text" maxlength="16" inputmode="numeric"></label>
+            <label class="field"><span>使用的技能总数</span><input name="skillUses" type="text" maxlength="16" inputmode="numeric"></label>
+          </div>
+        </fieldset>
+      </div>
+      <span id="form-error" class="error" role="alert" hidden></span>
+    </div>
+    <div class="dialog-footer"><button type="button" id="reset-view" class="text-button">填入示例值</button><button type="button" id="cancel" class="quiet-btn">取消</button><button type="submit" id="apply-edit" class="apply">应用修改</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div><noscript>请启用浏览器的 JavaScript 以使用本地模拟器。</noscript>
+<script>/*LOGIC*/</script>
+</body></html>

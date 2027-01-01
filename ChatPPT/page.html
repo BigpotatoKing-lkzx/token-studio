@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN" data-appearance="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; frame-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>ChatPPT · 本地助手</title>
+<style>{{style.css}}</style>
+<style>{{picker.css}}</style>
+<style>{{settings.css}}</style>
+<style>{{integration.css}}</style>
+<style>{{unified.css}}</style>
+</head>
+<body data-mode="chat">
+<div id="titlebar">
+  <button id="settings-return" data-icon="left" title="返回应用">设置</button>
+  <div class="window-buttons">
+    <button id="collapse" data-icon="panel" aria-label="显示/隐藏侧边栏" aria-keyshortcuts="Control+Shift+S Control+B" aria-controls="sidebar"></button>
+    <button id="prev" data-icon="left" aria-label="后退" disabled></button>
+    <button id="next" data-icon="right" aria-label="前进" disabled></button>
+    <button id="file-menu">文件</button><button id="edit-menu">编辑</button>
+    <button id="view-menu">视图</button><button id="help-menu">帮助</button>
+  </div>
+  <div id="window-controls">
+    <button id="minimize" data-icon="min" aria-label="最小化"></button>
+    <button id="maximize" data-icon="max" aria-label="最大化"></button>
+    <button id="quit" data-icon="close" aria-label="关闭窗口"></button>
+  </div>
+</div>
+<aside id="sidebar">
+  <div class="side-top">
+    <button id="model" aria-haspopup="menu" aria-expanded="false"><strong id="wordmark">ChatGPT</strong><span data-icon="down"></span></button>
+    <button id="list-filter" class="icon" data-icon="funnel" aria-label="侧边栏显示选项" aria-haspopup="menu" hidden></button>
+    <button id="search" class="icon" data-icon="search" aria-label="搜索" aria-keyshortcuts="Control+K"></button>
+  </div>
+  <div id="filter" hidden><input id="query" type="search" autocomplete="off" placeholder="搜索聊天" aria-label="搜索聊天"></div>
+  <div class="side-scroll">
+    <nav id="navigation">
+      <button id="new" data-icon="edit"><span>新聊天</span></button>
+      <button id="dot" data-icon="dot" hidden>dot</button>
+      <button id="library" data-icon="library">资料空间</button>
+      <button id="code-review" data-icon="reviewBranch" hidden>代码审查</button>
+      <button id="scheduled" data-icon="clock">已安排</button>
+      <button id="plugins" data-icon="plug">插件</button>
+      <button id="finance" data-icon="finance">财务</button>
+      <button id="more-nav" data-icon="moreGrid" aria-haspopup="menu">更多</button>
+      <button id="sites" data-icon="tiles">站点</button>
+      <button id="chats" data-icon="chat">聊天</button>
+    </nav>
+    <div id="history"></div>
+  </div>
+  <div class="profile">
+    <button id="prefs" aria-haspopup="menu" aria-expanded="false" aria-label="账户菜单">
+      <span class="face" data-avatar>我</span>
+      <span class="identity"><span id="profile-name" data-nickname>本地用户</span></span>
+    </button>
+    <button id="meter" aria-label="查看剩余额度" aria-haspopup="menu" aria-expanded="false"><i aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path class="arc-base" d="M3.101 5.534A11 11 0 0 1 20.899 5.534M1.240 9.713A11 11 0 1 0 22.760 9.713"/>
+        <path id="arc-five" pathLength="100" d="M3.101 5.534A11 11 0 0 1 20.899 5.534"/>
+        <path id="arc-weekly" pathLength="100" d="M1.240 9.713A11 11 0 1 0 22.760 9.713"/>
+      </svg>
+    </i></button>
+    <button id="skydive" aria-label="打开 Skydive" aria-pressed="false"><i aria-hidden="true">
+      <svg viewBox="0 0 36 36"><path fill-rule="evenodd" d="M14.8 0c3.7 0 5 2.6 7.3 2.6 4.7-.5 8.2.7 10.1 4.2 2 3.6.3 6.2 1.8 8.7 2.4 3.2 2.8 7.7.1 11-1.8 2.4-4.1 2.6-5.3 4.4-2.1 4.2-6.2 6-10 4.7-2.4-.8-3.1-2.3-5.9-2-5.7.5-10-3.8-9.5-9.6.2-2.3-.5-3.5-1.7-5.2C-.9 15-.7 9 4.3 6.5c1.9-.9 2.5-1.4 3.6-3.1C9.2 1.3 11.8 0 14.8 0Zm1.1 12.1c-2-.8-4.2.9-3.6 3l1.7 8.1c.7 2.9 4.3 3.1 5.3.5l1-2.6 2.7-1a2.65 2.65 0 0 0 .2-5Z"/></svg>
+    </i></button>
+  </div>
+  <template id="fallback-face">
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <circle cx="14" cy="14" r="14" fill="#dcdcdc"/>
+      <path fill="#faf9f2" d="M8 28v-6a6 6 0 0 1 12 0v6Z"/>
+      <path stroke="#de7653" stroke-width="1.2" d="M10 20h8m-6 2h4"/>
+      <ellipse cx="14" cy="9.8" rx="8.4" ry="7.6" fill="#ffbc43"/>
+      <path d="M11.5 13q2.5 1.9 5 0" fill="none" stroke="#673b24" stroke-width="1.1" stroke-linecap="round"/>
+      <path fill="#202127" d="M5.3 7.3q3.6-1.5 8.7-.2 5-1.3 8.7.2v1.6l-1.1.4c-.7 4.2-6.3 3.9-6.7-.3h-1.8c-.4 4.2-6 4.5-6.7.3l-1.1-.4Z"/>
+      <path stroke="#fff" stroke-linecap="round" d="m8 9 1-1m8 1 1-1"/>
+    </svg>
+  </template>
+  <div id="split" role="separator" tabindex="0" aria-label="调整侧栏宽度" aria-orientation="vertical"></div>
+</aside>
+<button id="backdrop" aria-label="收起边栏"></button>
+<main class="empty" id="main">
+  <header>
+    <div class="mininav"><button class="icon" id="expand" data-icon="panel" aria-label="打开边栏"></button>
+      <button class="icon" data-icon="edit" id="top-new" aria-label="新聊天"></button></div>
+    <div id="heading"><span id="topic"></span><button data-icon="down" class="icon" id="topic-menu" aria-label="对话选项"></button></div>
+    <div class="right">
+      <button id="private" data-icon="privateChat" class="icon" aria-label="临时聊天" aria-pressed="false"></button>
+      <button id="focus-mode" data-icon="screen" class="icon" aria-label="专注模式"></button>
+      <button id="side-view" data-icon="rightPanel" class="icon" aria-label="切换侧边面板" aria-pressed="false" aria-controls="inspector"></button>
+    </div>
+  </header>
+  <div id="turn-map" role="navigation" aria-label="跳转到聊天中的问题" hidden></div>
+  <div id="thread" tabindex="-1"><article id="messages" aria-label="对话内容"></article></div>
+  <div id="intro">
+    <div id="emblem" aria-hidden="true">
+      <svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="4.2" d="M43.5 8C35-1.6 18.7 1.7 15.5 15.4C2.1 18.4-2.1 33.9 7.6 43.6C3.4 57.2 14.4 68.4 28.4 64C38.4 74.2 54.1 69 56.5 56.6C70 54 74.2 37.7 64.1 28.5C68.4 15.8 57.5 4 43.5 8Z"/>
+        <path stroke-width="4.8" d="M19.5 26.2 25.3 36 19.5 46 M38.4 46H52.2"/>
+      </svg>
+    </div>
+    <h1 id="welcome">今天想聊点什么？</h1>
+  </div>
+  <section id="ask" aria-label="发送消息">
+    <div id="project-ribbon">
+      <button id="runtime" data-icon="laptop" aria-haspopup="menu" aria-label="选择位置，当前为此计算机">此计算机</button>
+      <button id="project-select" data-icon="folder" aria-haspopup="menu"><span>选择项目</span></button>
+    </div>
+    <div id="composer">
+      <button id="add" class="icon" data-icon="plus" aria-label="添加文件等内容" aria-haspopup="menu"></button>
+      <input type="file" id="file" hidden accept=".txt,.md,text/plain,text/markdown">
+      <textarea id="prompt" rows="1" spellcheck="false" autocomplete="off" placeholder="询问 ChatGPT" aria-label="消息"></textarea>
+      <button id="permission" aria-haspopup="menu" aria-expanded="false" aria-controls="popup"><span>帮我批准</span></button>
+      <button id="speed" aria-label="选择推理强度" aria-keyshortcuts="Control+Shift+M" aria-haspopup="true"><span>6.3 Astra Medium</span><i data-icon="down"></i></button>
+      <button class="icon" id="mic" data-icon="mic" aria-label="听写"></button>
+      <button class="icon primary" data-icon="send" id="send" aria-label="发送消息" disabled></button>
+    </div>
+    <div id="hint" hidden></div>
+    <div id="sample-info" hidden><span>虚构示例 · 续聊仅在本次体验中保留</span><button id="copy-example">保存为我的聊天</button></div>
+  </section>
+  <div id="toast" role="status" hidden></div>
+</main>
+<section id="inspector" hidden>
+  <div class="head"><b>笔记</b><button id="hide-notes" class="icon" data-icon="close" aria-label="收起笔记"></button></div>
+  <textarea id="notes" placeholder="在这里记点什么…" aria-label="本地笔记"></textarea>
+  <button id="insert-note" data-icon="plus">添加到对话</button>
+</section>
+<div id="popup" role="menu" hidden></div>
+<template id="effort-template">
+  <div class="effort-head">
+    <button id="fast" data-icon="bolt" aria-label="快速模式" title="快速模式"></button>
+    <button id="model-list" aria-label="选择模型"><b id="level"></b><span><span id="model-name"></span><i data-icon="right"></i></span></button>
+    <button id="reset-power" data-icon="retry" aria-label="重置为默认"></button>
+  </div>
+  <div class="effort-controls">
+    <div id="scale">
+      <div class="runway"><div class="fill"></div><div id="stops"></div><div id="stars"></div></div>
+      <div class="thumb"></div>
+      <input type="range" id="effort" aria-label="推理强度" min="0" step="1">
+    </div>
+    <button id="infinity" hidden data-icon="infinity" aria-label="持续模式" aria-pressed="false"></button>
+  </div>
+  <div id="speed-menu" role="menu" aria-label="速度" hidden></div>
+</template>
+<dialog id="picker"><div class="head"><h2 id="pick-title"></h2><button class="icon" data-icon="close" aria-label="关闭"></button></div><div id="pick-content"></div></dialog>
+<dialog id="entry"><form id="entry-form"><h2 id="entry-title"></h2><input id="entry-value" maxlength="64" autocomplete="off" required><div class="choices"><button id="entry-cancel" type="button">取消</button><button class="primary" type="submit">确定</button></div></form></dialog>
+{{settings.html}}
+<dialog id="remove"><h2>删除聊天？</h2><p id="remove-title"></p>
+  <div class="choices"><button id="keep">取消</button><button id="confirm">删除</button></div>
+</dialog>
+<iframe hidden id="personal-frame" title="个人资料与 Token 活动"></iframe>
+<iframe id="sky-preview" hidden title="Skydive" sandbox="allow-scripts"></iframe>
+<script type="application/octet-stream" id="skydive-document">{{skydive-document}}</script>
+<script type="application/octet-stream" id="personal-document">{{personal-document}}</script>
+<script>{{chat.js}}</script>
+<script>{{power.js}}</script>
+<script>{{account.js}}</script>
+<script>{{ui.js}}</script>
+<script>{{examples.js}}</script>
+<script>{{local-models.js}}</script>
+<script>{{custom-models.js}}</script>
+<script>{{picker.js}}</script>
+<script>{{shell.js}}</script>
+<script>{{personal.js}}</script>
+<script>{{settings.js}}</script>
+<script>{{skydive.js}}</script>
+<script>{{hints.js}}</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+/* Shared hover and keyboard help. Keep control labels, keycaps and the selected UI font together. */
+#button-hint{
+  position:fixed;z-index:1000;pointer-events:none;display:flex;align-items:center;gap:8px;
+  width:max-content;max-width:min(360px,100vw - 12px);max-height:calc(100vh - 12px);
+  overflow:hidden;overflow-wrap:anywhere;white-space:pre-line;text-align:left;
+  padding:5px 11px;color:var(--ink);background:var(--sheet);border:1px solid var(--line);
+  border-radius:19px;box-shadow:0 3px 12px #0002;
+  font-family:inherit;font-size:13px;line-height:18px;font-weight:500
+}
+#button-hint[hidden]{display:none}
+#sky-preview{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(488px,calc(100vw - 16px));height:60px;max-height:calc(100dvh - 24px);border:none;border-radius:24px;z-index:1100;box-shadow:0 12px 42px #0003}
+body[data-font=default] #button-hint{
+  font-family:"BIZ UDGothic","Noto Sans SC","Microsoft YaHei UI","Segoe UI",sans-serif
+}
+:root[data-appearance=dark] #button-hint{background:#484846;border-color:#51514f;color:#ddd}
+#button-hint[data-control=quota-reset]{font-weight:600}
+#button-hint>span{min-width:0}
+#button-hint.with-keys{
+  padding:5px 4.667px 5px 12px;border-radius:18px;font-weight:600;
+  box-shadow:0 8px 18px rgba(15,23,42,.2)
+}
+:root[data-appearance=dark] #button-hint.with-keys{color:var(--ink);border-color:#4f4f4e}
+#button-hint kbd{
+  flex:none;white-space:nowrap;font:inherit;color:inherit;padding:0 5px;border:none;border-radius:10px;
+  background:color-mix(in srgb,var(--ink) 11%,transparent)
+}
+:root[data-appearance=dark] #button-hint kbd{background:color-mix(in srgb,var(--ink) 33%,transparent)}
+#popup.more{width:190px;max-width:calc(100vw - 16px)}
+body .keycaps kbd{font-family:inherit}
+#personal-frame{position:fixed;inset:var(--title) 0 0;width:100%;height:calc(100dvh - var(--title));border:0;background:var(--base);z-index:13}
+.in-personal #titlebar{z-index:15}
+.in-personal #titlebar .window-buttons{display:none}
+.in-personal #settings-return{display:flex;margin-left:8px;height:28px;padding:0 9px}
+.in-personal #main header{visibility:hidden}

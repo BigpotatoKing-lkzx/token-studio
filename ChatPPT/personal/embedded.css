@@ -1,0 +1,22 @@
+.studio>.top{position:sticky;top:0;z-index:4;background:var(--paper);color:var(--primary);border:0}
+.studio .top-inner{height:48px;max-width:100%;padding:0 22px;gap:6px}
+.studio .top-actions{gap:4px}
+.studio .top .local{justify-self:start;background:none;padding:0;font-size:12px;letter-spacing:0;color:var(--secondary);border:none}
+.studio .top .action{box-shadow:none;background:transparent;color:inherit;border:0;font-size:13px;font-weight:500;gap:6px;padding:6px 10px}
+.studio .top .action:hover{background:var(--panel)}
+.studio .top .action:disabled{opacity:.55}
+.studio .top .edit-action{background:var(--panel);border-radius:18px;padding-inline:13px}
+.studio .top .edit-action:hover{filter:brightness(1.15)}
+.profile-scene,#settings[data-page=codex],.studio .top,.profile-tip,.toast{font-family:var(--app-font,system-ui)}
+.profile-scene{min-height:calc(100vh - 48px);padding-inline:0;--profile-offset:0px;--profile-rail:0px}
+.profile{padding-top:10px}
+.profile-stats .stat-value strong,.profile-stats .stat-label,.profile .handle{font-family:inherit;transform:none;letter-spacing:normal}
+.profile-stats .stat-value strong{font-weight:600}
+.studio .avatar-ring{background:transparent}
+#settings [hidden]{display:none!important}
+@media(max-width:600px){
+ .studio .top-inner{height:44px;padding:0 8px}
+ .studio .top .action{font-size:12px;padding:6px 8px}
+ .profile{padding:12px 0 28px}
+}
+
